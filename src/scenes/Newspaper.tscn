@@ -1,6 +1,46 @@
-[gd_scene load_steps=2 format=3 uid="uid://cnewspaper12"]
+[gd_scene load_steps=5 format=3 uid="uid://cnewspaper12"]
 
 [ext_resource type="Script" path="res://src/scenes/Newspaper.gd" id="1_news"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_Parchment"]
+bg_color = Color(0.9, 0.85, 0.72, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.3, 0.22, 0.15, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.7)
+shadow_size = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_TrendNotice"]
+bg_color = Color(0.25, 0.18, 0.14, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85, 0.65, 0.25, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_GoldButton"]
+bg_color = Color(0.18, 0.14, 0.22, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.85, 0.72, 0.35, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_size = 6
 
 [node name="Newspaper" type="Control"]
 layout_mode = 3
@@ -18,33 +58,34 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.08, 0.06, 0.09, 1)
+color = Color(0.06, 0.04, 0.08, 1)
 
 [node name="Paper" type="PanelContainer" parent="."]
-custom_minimum_size = Vector2(860, 1300)
+custom_minimum_size = Vector2(880, 1340)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -430.0
-offset_top = -680.0
-offset_right = 430.0
-offset_bottom = 620.0
+offset_left = -440.0
+offset_top = -730.0
+offset_right = 440.0
+offset_bottom = 610.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_Parchment")
 
 [node name="Margin" type="MarginContainer" parent="Paper"]
 layout_mode = 2
-theme_override_constants/margin_left = 40
+theme_override_constants/margin_left = 45
 theme_override_constants/margin_top = 40
-theme_override_constants/margin_right = 40
+theme_override_constants/margin_right = 45
 theme_override_constants/margin_bottom = 40
 
 [node name="VBox" type="VBoxContainer" parent="Paper/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 30
+theme_override_constants/separation = 25
 
 [node name="Header" type="HBoxContainer" parent="Paper/Margin/VBox"]
 layout_mode = 2
@@ -52,66 +93,71 @@ alignment = 1
 
 [node name="LblDay" type="Label" parent="Paper/Margin/VBox/Header"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "YERALTI POSTASI"
+theme_override_colors/font_color = Color(0.2, 0.15, 0.1, 1)
+theme_override_font_sizes/font_size = 32
+text = "— YERALTI POSTASI —"
 
 [node name="Separator" type="HSeparator" parent="Paper/Margin/VBox"]
 layout_mode = 2
 
 [node name="LblHeadline" type="Label" parent="Paper/Margin/VBox"]
-custom_minimum_size = Vector2(0, 180)
+custom_minimum_size = Vector2(0, 160)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.85, 0.7, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(0.12, 0.08, 0.05, 1)
+theme_override_font_sizes/font_size = 38
 text = "KRALİYET MEZARLIĞINDA ŞOK SOYGUN!"
 autowrap_mode = 3
 
 [node name="LblArticle" type="Label" parent="Paper/Margin/VBox"]
-custom_minimum_size = Vector2(0, 240)
+custom_minimum_size = Vector2(0, 260)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.7, 0.65, 1)
-theme_override_font_sizes/font_size = 22
-text = "Yeraltı kolluk kuvvetleri antik mezarlık mahzenlerine giren kimliği belirsiz hırsızların peşinde. Çalınan kutsal kalıntılar ve antika silahların karaborsaya ve mahzen dükkanlarına düşeceği tahmin ediliyor."
+theme_override_colors/font_color = Color(0.25, 0.2, 0.15, 1)
+theme_override_font_sizes/font_size = 23
+text = "Yeraltı kolluk kuvvetleri antik mezarlık mahzenlerine giren kimliği belirsiz hırsızların peşinde. Çalınan kutsal kalıntılar ve antika silahların karaborsaya ve mahzen dükkanlarına düşeceği tahmin ediliyor. Tüccarların sahte eşyalara karşı dikkatli olması öneriliyor."
 autowrap_mode = 3
 
-[node name="TrendPanel" type="Panel" parent="Paper/Margin/VBox"]
+[node name="TrendPanel" type="PanelContainer" parent="Paper/Margin/VBox"]
 custom_minimum_size = Vector2(0, 140)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_TrendNotice")
 
-[node name="LblTrend" type="Label" parent="Paper/Margin/VBox/TrendPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.9, 0.8, 0.2, 1)
-theme_override_font_sizes/font_size = 24
-text = "PİYASA TRENDİ: Kutsal Kalıntılar +%35"
+[node name="Margin" type="MarginContainer" parent="Paper/Margin/VBox/TrendPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 15
+
+[node name="LblTrend" type="Label" parent="Paper/Margin/VBox/TrendPanel/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
+theme_override_font_sizes/font_size = 26
+text = "📊 PİYASA TRENDİ: Kutsal Kalıntılar +%35"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="LblObituary" type="Label" parent="Paper/Margin/VBox"]
-custom_minimum_size = Vector2(0, 100)
+custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.55, 0.5, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.4, 0.35, 0.3, 1)
+theme_override_font_sizes/font_size = 21
 text = "Vefat & İlanlar"
 autowrap_mode = 3
 
 [node name="BtnOpenShop" type="Button" parent="."]
-custom_minimum_size = Vector2(400, 80)
+custom_minimum_size = Vector2(440, 85)
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -200.0
+offset_left = -220.0
 offset_top = -120.0
-offset_right = 200.0
-offset_bottom = -40.0
+offset_right = 220.0
+offset_bottom = -35.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_font_sizes/font_size = 26
-text = "Dükkanı Aç"
+theme_override_styles/normal = SubResource("StyleBox_GoldButton")
+theme_override_font_sizes/font_size = 28
+text = "🚪 Dükkanı Aç"

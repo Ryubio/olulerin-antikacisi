@@ -1,6 +1,55 @@
-[gd_scene load_steps=2 format=3 uid="uid://creaperrent12"]
+[gd_scene load_steps=6 format=3 uid="uid://creaperrent12"]
 
 [ext_resource type="Script" path="res://src/scenes/ReaperRent.gd" id="1_reap"]
+
+[sub_resource type="Environment" id="Environment_reaper"]
+background_mode = 1
+background_color = Color(0.02, 0.02, 0.04, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.1, 0.15, 0.25, 1)
+glow_enabled = true
+glow_bloom = 0.35
+fog_enabled = true
+fog_light_color = Color(0.04, 0.08, 0.15, 1)
+fog_density = 0.05
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_ReaperPanel"]
+bg_color = Color(0.06, 0.05, 0.09, 0.95)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.8, 0.25, 0.25, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.8)
+shadow_size = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_PayBtn"]
+bg_color = Color(0.12, 0.25, 0.15, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 0.9, 0.5, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_FailBtn"]
+bg_color = Color(0.28, 0.1, 0.1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9, 0.3, 0.3, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [node name="ReaperRent" type="Control"]
 layout_mode = 3
@@ -10,15 +59,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_reap")
-
-[node name="Bg" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.02, 0.02, 0.03, 1)
 
 [node name="SubViewportContainer" type="SubViewportContainer" parent="."]
 layout_mode = 1
@@ -36,14 +76,28 @@ render_target_update_mode = 4
 
 [node name="World3D" type="Node3D" parent="SubViewportContainer/SubViewport"]
 
-[node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport/World3D"]
-transform = Transform3D(1, 0, 0, 0, 0.984808, 0.173648, 0, -0.173648, 0.984808, 0, 1.2, 2.2)
+[node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport/World3D"]
+environment = SubResource("Environment_reaper")
 
-[node name="OmniLight3D" type="OmniLight3D" parent="SubViewportContainer/SubViewport/World3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.5)
-light_color = Color(0.3, 0.6, 0.9, 1)
-light_energy = 2.0
+[node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport/World3D"]
+transform = Transform3D(1, 0, 0, 0, 0.984808, 0.173648, 0, -0.173648, 0.984808, 0, 1.25, 2.0)
+fov = 50.0
+
+[node name="ReaperAnchor" type="Node3D" parent="SubViewportContainer/SubViewport/World3D"]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 0.45, 0)
+
+[node name="ColdRim" type="OmniLight3D" parent="SubViewportContainer/SubViewport/World3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -0.5)
+light_color = Color(0.3, 0.7, 1, 1)
+light_energy = 2.5
+shadow_enabled = true
 omni_range = 8.0
+
+[node name="RedGazeLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/World3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.4)
+light_color = Color(1, 0.2, 0.1, 1)
+light_energy = 1.2
+omni_range = 3.0
 
 [node name="UI" type="Control" parent="."]
 layout_mode = 1
@@ -54,56 +108,67 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="UI"]
-custom_minimum_size = Vector2(800, 500)
+custom_minimum_size = Vector2(860, 560)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -400.0
-offset_top = 100.0
-offset_right = 400.0
-offset_bottom = 600.0
+offset_left = -430.0
+offset_top = 180.0
+offset_right = 430.0
+offset_bottom = 740.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_ReaperPanel")
 
-[node name="VBox" type="VBoxContainer" parent="UI/Panel"]
+[node name="Margin" type="MarginContainer" parent="UI/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 35
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 35
+theme_override_constants/margin_bottom = 25
+
+[node name="VBox" type="VBoxContainer" parent="UI/Panel/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 25
 alignment = 1
 
-[node name="Title" type="Label" parent="UI/Panel/VBox"]
+[node name="Title" type="Label" parent="UI/Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.85, 0.25, 0.25, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.95, 0.3, 0.3, 1)
+theme_override_font_sizes/font_size = 36
 text = "AZRAİL EV SAHİBİ GELDİ!"
 horizontal_alignment = 1
 
-[node name="LblDialogue" type="Label" parent="UI/Panel/VBox"]
-custom_minimum_size = Vector2(0, 100)
+[node name="LblDialogue" type="Label" parent="UI/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.9, 0.85, 0.8, 1)
+theme_override_font_sizes/font_size = 23
 text = "Azrail: '5 gün geçti ölümlü... Mahzen kirasını vermeye hazır mısın?'"
 autowrap_mode = 3
 
-[node name="LblCost" type="Label" parent="UI/Panel/VBox"]
+[node name="LblCost" type="Label" parent="UI/Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "Gereken Kira: 100 G"
 horizontal_alignment = 1
 
-[node name="BtnPay" type="Button" parent="UI/Panel/VBox"]
-custom_minimum_size = Vector2(0, 70)
+[node name="BtnPay" type="Button" parent="UI/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 75)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 1, 0.5, 1)
+theme_override_styles/normal = SubResource("StyleBox_PayBtn")
+theme_override_colors/font_color = Color(0.85, 1, 0.9, 1)
 theme_override_font_sizes/font_size = 26
-text = "Kirayı Öde"
+text = "💰 Kirayı Öde"
 
-[node name="BtnCannotPay" type="Button" parent="UI/Panel/VBox"]
-custom_minimum_size = Vector2(0, 70)
+[node name="BtnCannotPay" type="Button" parent="UI/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 75)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
+theme_override_styles/normal = SubResource("StyleBox_FailBtn")
+theme_override_colors/font_color = Color(1, 0.85, 0.85, 1)
 theme_override_font_sizes/font_size = 26
-text = "Ödeyemiyorum (Ceza Al)"
+text = "💀 Ödeyemiyorum (Ceza Al)"

@@ -1,11 +1,106 @@
-[gd_scene load_steps=5 format=3 uid="uid://cshopcounter12"]
+[gd_scene load_steps=20 format=3 uid="uid://cshopcounter12"]
 
 [ext_resource type="Script" path="res://src/scenes/ShopCounter.gd" id="1_counter"]
 [ext_resource type="PackedScene" uid="uid://cdueloverlay12" path="res://src/ui/DuelOverlay.tscn" id="2_duel"]
 [ext_resource type="PackedScene" uid="uid://cinspectview12" path="res://src/ui/InspectionView.tscn" id="3_inspect"]
+[ext_resource type="Shader" path="res://src/shaders/stone_bricks.gdshader" id="4_stone"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_table"]
-size = Vector3(2.4, 0.8, 1.2)
+[sub_resource type="Environment" id="Environment_shop"]
+background_mode = 1
+background_color = Color(0.04, 0.03, 0.06, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.18, 0.14, 0.22, 1)
+ambient_light_energy = 0.3
+tonemap_mode = 2
+glow_enabled = true
+glow_bloom = 0.15
+
+[sub_resource type="ShaderMaterial" id="Mat_StoneWall"]
+render_priority = 0
+shader = ExtResource("4_stone")
+
+[sub_resource type="BoxMesh" id="Mesh_BackWall"]
+size = Vector3(5, 3.5, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Floor"]
+diffuse_mode = 2
+specular_mode = 2
+albedo_color = Color(0.2, 0.18, 0.22, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Floor"]
+size = Vector3(5, 0.1, 5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_WoodShelf"]
+diffuse_mode = 2
+specular_mode = 2
+albedo_color = Color(0.25, 0.15, 0.09, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="Mesh_Shelf"]
+size = Vector3(0.4, 2.4, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_CounterTable"]
+size = Vector3(2.4, 0.75, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_VelvetPad"]
+diffuse_mode = 2
+specular_mode = 2
+albedo_color = Color(0.32, 0.05, 0.1, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="Mesh_VelvetPad"]
+size = Vector3(0.65, 0.02, 0.42)
+
+[sub_resource type="StandardMaterial3D" id="Mat_GoldTrim"]
+diffuse_mode = 2
+specular_mode = 2
+albedo_color = Color(0.85, 0.72, 0.3, 1)
+roughness = 0.3
+metallic = 0.8
+
+[sub_resource type="BoxMesh" id="Mesh_VelvetTrim"]
+size = Vector3(0.69, 0.015, 0.46)
+
+[sub_resource type="StandardMaterial3D" id="Mat_TorchFlame"]
+diffuse_mode = 2
+specular_mode = 2
+albedo_color = Color(1, 0.7, 0.2, 1)
+emission_enabled = true
+emission = Color(1, 0.7, 0.2, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="Mesh_TorchFlame"]
+radius = 0.05
+height = 0.12
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_GothicPanel"]
+bg_color = Color(0.08, 0.06, 0.11, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.78, 0.65, 0.32, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_GothicButton"]
+bg_color = Color(0.16, 0.13, 0.22, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.75, 0.62, 0.3, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 3
 
 [node name="ShopCounter" type="Control"]
 layout_mode = 3
@@ -32,27 +127,90 @@ render_target_update_mode = 4
 
 [node name="World3D" type="Node3D" parent="SubViewportContainer/SubViewport"]
 
+[node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport/World3D"]
+environment = SubResource("Environment_shop")
+
 [node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport/World3D"]
-transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 1.35, 1.9)
-fov = 55.0
+transform = Transform3D(1, 0, 0, 0, 0.984808, 0.173648, 0, -0.173648, 0.984808, 0, 0.68, 1.25)
+fov = 52.0
+
+[node name="DungeonCellar" type="Node3D" parent="SubViewportContainer/SubViewport/World3D"]
+
+[node name="BackWall" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World3D/DungeonCellar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -2.0)
+mesh = SubResource("Mesh_BackWall")
+surface_material_override/0 = SubResource("Mat_StoneWall")
+
+[node name="Floor" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World3D/DungeonCellar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("Mesh_Floor")
+surface_material_override/0 = SubResource("Mat_Floor")
+
+[node name="LeftShelf" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World3D/DungeonCellar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.0, -1.0)
+mesh = SubResource("Mesh_Shelf")
+surface_material_override/0 = SubResource("Mat_WoodShelf")
+
+[node name="RightShelf" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World3D/DungeonCellar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.0, -1.0)
+mesh = SubResource("Mesh_Shelf")
+surface_material_override/0 = SubResource("Mat_WoodShelf")
+
+[node name="WallSconceLeft" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World3D/DungeonCellar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 1.35, -1.82)
+mesh = SubResource("Mesh_TorchFlame")
+surface_material_override/0 = SubResource("Mat_TorchFlame")
+
+[node name="SconceLightL" type="OmniLight3D" parent="SubViewportContainer/SubViewport/World3D/DungeonCellar/WallSconceLeft"]
+light_color = Color(1, 0.65, 0.25, 1)
+light_energy = 1.4
+omni_range = 4.5
+
+[node name="WallSconceRight" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World3D/DungeonCellar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.35, -1.82)
+mesh = SubResource("Mesh_TorchFlame")
+surface_material_override/0 = SubResource("Mat_TorchFlame")
+
+[node name="SconceLightR" type="OmniLight3D" parent="SubViewportContainer/SubViewport/World3D/DungeonCellar/WallSconceRight"]
+light_color = Color(0.3, 0.75, 1, 1)
+light_energy = 1.1
+omni_range = 4.5
 
 [node name="CounterTable" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-mesh = SubResource("BoxMesh_table")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -0.15)
+mesh = SubResource("Mesh_CounterTable")
+surface_material_override/0 = SubResource("Mat_WoodShelf")
+
+[node name="VelvetTrim" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World3D/CounterTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0.08)
+mesh = SubResource("Mesh_VelvetTrim")
+surface_material_override/0 = SubResource("Mat_GoldTrim")
+
+[node name="VelvetPad" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World3D/CounterTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.385, 0.08)
+mesh = SubResource("Mesh_VelvetPad")
+surface_material_override/0 = SubResource("Mat_VelvetPad")
 
 [node name="Candle" type="Node3D" parent="SubViewportContainer/SubViewport/World3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.85, -0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0.48, 0.15)
 
 [node name="OmniLight3D" type="OmniLight3D" parent="SubViewportContainer/SubViewport/World3D/Candle"]
-light_color = Color(1, 0.8, 0.5, 1)
-light_energy = 1.3
-omni_range = 6.0
+light_color = Color(1, 0.82, 0.52, 1)
+light_energy = 1.6
+shadow_enabled = true
+omni_range = 4.0
+
+[node name="FillLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/World3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.7, 0.3)
+light_color = Color(0.4, 0.6, 0.85, 1)
+light_energy = 0.5
+omni_range = 4.0
 
 [node name="CustomerAnchor" type="Node3D" parent="SubViewportContainer/SubViewport/World3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -1.2)
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 0, 0.1, -0.85)
 
 [node name="ItemAnchor" type="Node3D" parent="SubViewportContainer/SubViewport/World3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.1)
+transform = Transform3D(0.48, 0, 0, 0, 0.35, -0.33, 0, 0.33, 0.35, 0, 0.38, -0.06)
 
 [node name="UI" type="Control" parent="."]
 layout_mode = 1
@@ -67,45 +225,80 @@ mouse_filter = 2
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
+offset_left = 40.0
 offset_top = 40.0
-offset_bottom = 100.0
+offset_right = -40.0
+offset_bottom = 110.0
 grow_horizontal = 2
-theme_override_constants/separation = 40
+theme_override_constants/separation = 20
 alignment = 1
 
-[node name="GoldBox" type="HBoxContainer" parent="UI/TopBar"]
+[node name="GoldBox" type="PanelContainer" parent="UI/TopBar"]
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_GothicPanel")
 
-[node name="LblGold" type="Label" parent="UI/TopBar/GoldBox"]
+[node name="Margin" type="MarginContainer" parent="UI/TopBar/GoldBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 8
+
+[node name="LblGold" type="Label" parent="UI/TopBar/GoldBox/Margin"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
-theme_override_font_sizes/font_size = 28
-text = "150 G"
+theme_override_font_sizes/font_size = 26
+text = "🪙 150 G"
 
-[node name="InsightBox" type="HBoxContainer" parent="UI/TopBar"]
+[node name="InsightBox" type="PanelContainer" parent="UI/TopBar"]
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_GothicPanel")
 
-[node name="LblInsight" type="Label" parent="UI/TopBar/InsightBox"]
+[node name="Margin" type="MarginContainer" parent="UI/TopBar/InsightBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.8, 1, 1)
-theme_override_font_sizes/font_size = 28
-text = "0 SP"
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 8
 
-[node name="DayBox" type="HBoxContainer" parent="UI/TopBar"]
+[node name="LblInsight" type="Label" parent="UI/TopBar/InsightBox/Margin"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 26
+text = "💎 0 SP"
 
-[node name="LblDay" type="Label" parent="UI/TopBar/DayBox"]
+[node name="DayBox" type="PanelContainer" parent="UI/TopBar"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "Gün 1"
+theme_override_styles/panel = SubResource("StyleBox_GothicPanel")
 
-[node name="RepBox" type="HBoxContainer" parent="UI/TopBar"]
+[node name="Margin" type="MarginContainer" parent="UI/TopBar/DayBox"]
 layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 8
 
-[node name="LblRep" type="Label" parent="UI/TopBar/RepBox"]
+[node name="LblDay" type="Label" parent="UI/TopBar/DayBox/Margin"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "İtibar 50%"
+theme_override_font_sizes/font_size = 26
+text = "📜 Gün 1"
+
+[node name="RepBox" type="PanelContainer" parent="UI/TopBar"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_GothicPanel")
+
+[node name="Margin" type="MarginContainer" parent="UI/TopBar/RepBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 8
+
+[node name="LblRep" type="Label" parent="UI/TopBar/RepBox/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.75, 0.9, 1)
+theme_override_font_sizes/font_size = 26
+text = "💀 50%"
 
 [node name="DialoguePanel" type="PanelContainer" parent="UI"]
 layout_mode = 1
@@ -119,33 +312,35 @@ offset_right = -40.0
 offset_bottom = -340.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBox_GothicPanel")
 
 [node name="Margin" type="MarginContainer" parent="UI/DialoguePanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 20
+theme_override_constants/margin_left = 25
 theme_override_constants/margin_top = 15
-theme_override_constants/margin_right = 20
+theme_override_constants/margin_right = 25
 theme_override_constants/margin_bottom = 15
 
 [node name="VBox" type="VBoxContainer" parent="UI/DialoguePanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
 [node name="LblSpeaker" type="Label" parent="UI/DialoguePanel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9, 0.75, 0.4, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.95, 0.8, 0.4, 1)
+theme_override_font_sizes/font_size = 26
 text = "Müşteri"
 
 [node name="PatienceBar" type="ProgressBar" parent="UI/DialoguePanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 12)
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 value = 100.0
 show_percentage = false
 
 [node name="LblText" type="Label" parent="UI/DialoguePanel/Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.9, 0.88, 0.85, 1)
+theme_override_font_sizes/font_size = 23
 text = "Selamlar antika tüccarı..."
 autowrap_mode = 3
 
@@ -158,30 +353,34 @@ anchor_bottom = 1.0
 offset_left = 60.0
 offset_top = -320.0
 offset_right = -60.0
-offset_bottom = -210.0
+offset_bottom = -205.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBox_GothicPanel")
 
 [node name="Margin" type="MarginContainer" parent="UI/ItemPanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_left = 25
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 25
+theme_override_constants/margin_bottom = 12
 
-[node name="VBox" type="VBoxContainer" parent="UI/ItemPanel/Margin"]
+[node name="HBox" type="HBoxContainer" parent="UI/ItemPanel/Margin"]
 layout_mode = 2
+alignment = 1
 
-[node name="LblItemName" type="Label" parent="UI/ItemPanel/Margin/VBox"]
+[node name="LblItemName" type="Label" parent="UI/ItemPanel/Margin/HBox"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.9, 0.8, 1)
 theme_override_font_sizes/font_size = 26
 text = "Eşya Adı"
 
-[node name="LblPrice" type="Label" parent="UI/ItemPanel/Margin/VBox"]
+[node name="LblPrice" type="Label" parent="UI/ItemPanel/Margin/HBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
-theme_override_font_sizes/font_size = 26
-text = "100 G"
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 30
+text = "🪙 100 G"
 
 [node name="ActionsBox" type="HBoxContainer" parent="UI"]
 layout_mode = 1
@@ -199,34 +398,39 @@ theme_override_constants/separation = 15
 alignment = 1
 
 [node name="BtnAccept" type="Button" parent="UI/ActionsBox"]
-custom_minimum_size = Vector2(180, 80)
+custom_minimum_size = Vector2(185, 85)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBox_GothicButton")
+theme_override_font_sizes/font_size = 24
 text = "Kabul Et"
 
 [node name="BtnRaise" type="Button" parent="UI/ActionsBox"]
-custom_minimum_size = Vector2(180, 80)
+custom_minimum_size = Vector2(185, 85)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBox_GothicButton")
+theme_override_font_sizes/font_size = 24
 text = "+%25 Zam"
 
 [node name="BtnDiscount" type="Button" parent="UI/ActionsBox"]
-custom_minimum_size = Vector2(180, 80)
+custom_minimum_size = Vector2(185, 85)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBox_GothicButton")
+theme_override_font_sizes/font_size = 24
 text = "-%20 İndirim"
 
 [node name="BtnInspect" type="Button" parent="UI/ActionsBox"]
-custom_minimum_size = Vector2(180, 80)
+custom_minimum_size = Vector2(185, 85)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "İncele"
+theme_override_styles/normal = SubResource("StyleBox_GothicButton")
+theme_override_font_sizes/font_size = 24
+text = "🔍 İncele"
 
 [node name="BtnPawn" type="Button" parent="UI/ActionsBox"]
-custom_minimum_size = Vector2(180, 80)
+custom_minimum_size = Vector2(185, 85)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Rehin Al"
+theme_override_styles/normal = SubResource("StyleBox_GothicButton")
+theme_override_font_sizes/font_size = 24
+text = "⚖️ Rehin"
 
 [node name="DuelOverlay" parent="UI" instance=ExtResource("2_duel")]
 layout_mode = 1

@@ -1,6 +1,84 @@
-[gd_scene load_steps=2 format=3 uid="uid://b1234mainmenu"]
+[gd_scene load_steps=10 format=3 uid="uid://b1234mainmenu"]
 
 [ext_resource type="Script" path="res://src/scenes/MainMenu.gd" id="1_menu"]
+
+[sub_resource type="Environment" id="Environment_menu"]
+background_mode = 1
+background_color = Color(0.04, 0.03, 0.06, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.18, 0.12, 0.25, 1)
+glow_enabled = true
+glow_bloom = 0.3
+fog_enabled = true
+fog_light_color = Color(0.06, 0.04, 0.08, 1)
+fog_density = 0.03
+
+[sub_resource type="StandardMaterial3D" id="Mat_SkullCranium"]
+diffuse_mode = 2
+specular_mode = 2
+albedo_color = Color(0.85, 0.82, 0.72, 1)
+roughness = 0.6
+
+[sub_resource type="SphereMesh" id="Mesh_Cranium"]
+radius = 0.35
+height = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_EyeSoul"]
+diffuse_mode = 2
+specular_mode = 2
+albedo_color = Color(0.2, 0.9, 1, 1)
+emission_enabled = true
+emission = Color(0.2, 0.85, 1, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="Mesh_SoulEye"]
+radius = 0.06
+height = 0.12
+
+[sub_resource type="BoxMesh" id="Mesh_Jaw"]
+size = Vector3(0.26, 0.16, 0.28)
+
+[sub_resource type="BoxMesh" id="Mesh_Tooth"]
+size = Vector3(0.035, 0.05, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="Mat_StonePedestal"]
+diffuse_mode = 2
+specular_mode = 2
+albedo_color = Color(0.18, 0.15, 0.22, 1)
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="Mesh_Pedestal"]
+top_radius = 0.42
+bottom_radius = 0.48
+height = 0.18
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_MenuButton"]
+bg_color = Color(0.14, 0.1, 0.18, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8, 0.68, 0.35, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_MenuButtonHover"]
+bg_color = Color(0.24, 0.16, 0.3, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.88, 0.45, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0.8, 0.6, 0.2, 0.3)
+shadow_size = 8
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -11,14 +89,67 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="SubViewportContainer" type="SubViewportContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.06, 0.04, 0.08, 1)
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer"]
+handle_input_locally = false
+size = Vector2i(1080, 1920)
+render_target_update_mode = 4
+
+[node name="World3D" type="Node3D" parent="SubViewportContainer/SubViewport"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport/World3D"]
+environment = SubResource("Environment_menu")
+
+[node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport/World3D"]
+transform = Transform3D(1, 0, 0, 0, 0.984808, 0.173648, 0, -0.173648, 0.984808, 0, 0.85, 1.9)
+
+[node name="CenterRelic" type="Node3D" parent="SubViewportContainer/SubViewport/World3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+
+[node name="Pedestal" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World3D/CenterRelic"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
+mesh = SubResource("Mesh_Pedestal")
+surface_material_override/0 = SubResource("Mat_StonePedestal")
+
+[node name="Skull" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World3D/CenterRelic"]
+mesh = SubResource("Mesh_Cranium")
+surface_material_override/0 = SubResource("Mat_SkullCranium")
+
+[node name="Jaw" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World3D/CenterRelic/Skull"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0.12)
+mesh = SubResource("Mesh_Jaw")
+surface_material_override/0 = SubResource("Mat_SkullCranium")
+
+[node name="EyeL" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World3D/CenterRelic/Skull"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.05, 0.3)
+mesh = SubResource("Mesh_SoulEye")
+surface_material_override/0 = SubResource("Mat_EyeSoul")
+
+[node name="EyeR" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World3D/CenterRelic/Skull"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.05, 0.3)
+mesh = SubResource("Mesh_SoulEye")
+surface_material_override/0 = SubResource("Mat_EyeSoul")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="SubViewportContainer/SubViewport/World3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.5, 0.8)
+light_color = Color(1, 0.75, 0.4, 1)
+light_energy = 2.0
+shadow_enabled = true
+omni_range = 5.0
+
+[node name="BlueRim" type="OmniLight3D" parent="SubViewportContainer/SubViewport/World3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.1, -0.6)
+light_color = Color(0.2, 0.7, 1, 1)
+light_energy = 1.6
+omni_range = 4.0
 
 [node name="UI" type="Control" parent="."]
 layout_mode = 1
@@ -28,64 +159,87 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="CenterBox" type="CenterContainer" parent="UI"]
+[node name="TitleBox" type="VBoxContainer" parent="UI"]
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = 10
 anchor_right = 1.0
-anchor_bottom = 1.0
+offset_top = 110.0
+offset_bottom = 260.0
 grow_horizontal = 2
-grow_vertical = 2
+theme_override_constants/separation = 12
 
-[node name="VBox" type="VBoxContainer" parent="UI/CenterBox"]
+[node name="TitleLabel" type="Label" parent="UI/TitleBox"]
 layout_mode = 2
-theme_override_constants/separation = 30
-
-[node name="TitleLabel" type="Label" parent="UI/CenterBox/VBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(0.98, 0.9, 0.75, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 52
 text = "ÖLÜLERİN ANTİKACISI"
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="UI/CenterBox/VBox"]
+[node name="Subtitle" type="Label" parent="UI/TitleBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.65, 0.5, 1)
-theme_override_font_sizes/font_size = 22
-text = "Antique Shop of the Dead"
+theme_override_colors/font_color = Color(0.85, 0.72, 0.45, 1)
+theme_override_font_sizes/font_size = 24
+text = "— Antique Shop of the Dead —"
 horizontal_alignment = 1
 
-[node name="Spacer" type="Control" parent="UI/CenterBox/VBox"]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
+[node name="MenuBox" type="VBoxContainer" parent="UI"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -230.0
+offset_top = -680.0
+offset_right = 230.0
+offset_bottom = -70.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 20
+alignment = 1
 
-[node name="BtnNewGame" type="Button" parent="UI/CenterBox/VBox"]
-custom_minimum_size = Vector2(360, 70)
+[node name="BtnNewGame" type="Button" parent="UI/MenuBox"]
+custom_minimum_size = Vector2(460, 85)
 layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_MenuButton")
+theme_override_styles/hover = SubResource("StyleBox_MenuButtonHover")
 theme_override_font_sizes/font_size = 28
-text = "Yeni Oyun"
+text = "⚔️ Yeni Oyun"
 
-[node name="BtnContinue" type="Button" parent="UI/CenterBox/VBox"]
-custom_minimum_size = Vector2(360, 70)
+[node name="BtnContinue" type="Button" parent="UI/MenuBox"]
+custom_minimum_size = Vector2(460, 85)
 layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_MenuButton")
+theme_override_styles/hover = SubResource("StyleBox_MenuButtonHover")
 theme_override_font_sizes/font_size = 28
-text = "Devam Et"
+text = "📜 Devam Et"
 
-[node name="BtnCodex" type="Button" parent="UI/CenterBox/VBox"]
-custom_minimum_size = Vector2(360, 70)
+[node name="BtnCodex" type="Button" parent="UI/MenuBox"]
+custom_minimum_size = Vector2(460, 85)
 layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_MenuButton")
+theme_override_styles/hover = SubResource("StyleBox_MenuButtonHover")
 theme_override_font_sizes/font_size = 28
-text = "Koleksiyon"
+text = "📖 Koleksiyon Kitabı"
 
-[node name="BtnSettings" type="Button" parent="UI/CenterBox/VBox"]
-custom_minimum_size = Vector2(360, 70)
+[node name="BtnSettings" type="Button" parent="UI/MenuBox"]
+custom_minimum_size = Vector2(460, 85)
 layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_MenuButton")
+theme_override_styles/hover = SubResource("StyleBox_MenuButtonHover")
 theme_override_font_sizes/font_size = 28
-text = "Ayarlar"
+text = "⚙️ Ayarlar"
 
-[node name="BtnExit" type="Button" parent="UI/CenterBox/VBox"]
-custom_minimum_size = Vector2(360, 70)
+[node name="BtnExit" type="Button" parent="UI/MenuBox"]
+custom_minimum_size = Vector2(460, 85)
 layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_MenuButton")
+theme_override_styles/hover = SubResource("StyleBox_MenuButtonHover")
 theme_override_font_sizes/font_size = 28
-text = "Çıkış"
+text = "🚪 Çıkış"
 
 [node name="LangBox" type="HBoxContainer" parent="UI"]
 layout_mode = 1
@@ -102,9 +256,11 @@ theme_override_constants/separation = 20
 [node name="BtnTR" type="Button" parent="UI/LangBox"]
 custom_minimum_size = Vector2(80, 50)
 layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_MenuButton")
 text = "TR"
 
 [node name="BtnEN" type="Button" parent="UI/LangBox"]
 custom_minimum_size = Vector2(80, 50)
 layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_MenuButton")
 text = "EN"

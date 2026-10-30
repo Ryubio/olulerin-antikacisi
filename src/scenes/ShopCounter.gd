@@ -12,10 +12,10 @@ const CustomerArchetypeScript = preload("res://src/data/CustomerArchetype.gd")
 @onready var item_anchor: Node3D = $SubViewportContainer/SubViewport/World3D/ItemAnchor
 
 # UI Node references
-@onready var lbl_gold: Label = $UI/TopBar/GoldBox/LblGold
-@onready var lbl_insight: Label = $UI/TopBar/InsightBox/LblInsight
-@onready var lbl_day: Label = $UI/TopBar/DayBox/LblDay
-@onready var lbl_reputation: Label = $UI/TopBar/RepBox/LblRep
+@onready var lbl_gold: Label = $UI/TopBar/GoldBox/Margin/LblGold
+@onready var lbl_insight: Label = $UI/TopBar/InsightBox/Margin/LblInsight
+@onready var lbl_day: Label = $UI/TopBar/DayBox/Margin/LblDay
+@onready var lbl_reputation: Label = $UI/TopBar/RepBox/Margin/LblRep
 
 @onready var dialogue_box: PanelContainer = $UI/DialoguePanel
 @onready var lbl_dialogue: Label = $UI/DialoguePanel/Margin/VBox/LblText
@@ -23,8 +23,8 @@ const CustomerArchetypeScript = preload("res://src/data/CustomerArchetype.gd")
 @onready var patience_bar: ProgressBar = $UI/DialoguePanel/Margin/VBox/PatienceBar
 
 @onready var item_info_panel: PanelContainer = $UI/ItemPanel
-@onready var lbl_item_name: Label = $UI/ItemPanel/Margin/VBox/LblItemName
-@onready var lbl_item_price: Label = $UI/ItemPanel/Margin/VBox/LblPrice
+@onready var lbl_item_name: Label = $UI/ItemPanel/Margin/HBox/LblItemName
+@onready var lbl_item_price: Label = $UI/ItemPanel/Margin/HBox/LblPrice
 
 # Action buttons
 @onready var btn_accept: Button = $UI/ActionsBox/BtnAccept
@@ -61,19 +61,23 @@ func _ready() -> void:
 	if inspection_overlay:
 		inspection_overlay.inspection_closed.connect(_on_inspection_closed)
 
+	_setup_counter_props()
 	_update_topbar()
 	_spawn_next_customer()
 
 func _process(delta: float) -> void:
 	# 1. Subtle camera breathing
 	var t: float = Time.get_ticks_msec() / 1000.0
-	camera_3d.position.y = 1.35 + sin(t * 1.5) * 0.02
+	camera_3d.position.y = 0.72 + sin(t * 1.5) * 0.012
 	# 2. Candle flicker
-	candle_light.light_energy = 1.2 + sin(t * 12.0) * 0.15 + (randf() - 0.5) * 0.08
-	# 3. Customer idle bobbing
+	candle_light.light_energy = 1.6 + sin(t * 12.0) * 0.15 + (randf() - 0.5) * 0.08
+	# 3. Customer idle bobbing & breathing
 	if customer_anchor.get_child_count() > 0:
 		var c_node = customer_anchor.get_child(0)
-		c_node.position.y = sin(t * 2.0) * 0.03
+		c_node.position.y = sin(t * 2.0) * 0.025
+	# 4. Item subtle display rotation when not dragged
+	if item_anchor.get_child_count() > 0 and not _is_dragging_item:
+		item_anchor.get_child(0).rotate_y(delta * 0.5)
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
@@ -89,10 +93,10 @@ func _gui_input(event: InputEvent) -> void:
 			it_node.rotate_x(delta.y * 0.01)
 
 func _update_topbar() -> void:
-	lbl_gold.text = "%d G" % int(GameState.gold)
-	lbl_insight.text = "%d SP" % GameState.insight
-	lbl_day.text = "%s %d" % [tr("LABEL_DAY"), GameState.day]
-	lbl_reputation.text = "%s %d%%" % [tr("LABEL_REPUTATION"), GameState.reputation]
+	lbl_gold.text = "🪙 %d G" % int(GameState.gold)
+	lbl_insight.text = "💎 %d SP" % GameState.insight
+	lbl_day.text = "📜 %s %d" % [tr("LABEL_DAY"), GameState.day]
+	lbl_reputation.text = "💀 %d%%" % GameState.reputation
 
 func _spawn_next_customer() -> void:
 	if customers_today >= max_customers_today:
@@ -143,12 +147,92 @@ func _setup_3d_models() -> void:
 	if it_scene:
 		item_anchor.add_child(it_scene.instantiate())
 
+func _setup_counter_props() -> void:
+	# 1. Gothic Candelabra on left of counter
+	var candelabra = AssetRegistry.get_model_scene("prop_candle")
+	if candelabra:
+		var c_inst = candelabra.instantiate()
+		c_inst.position = Vector3(-0.42, 0.33, 0.08)
+		c_inst.scale = Vector3(0.75, 0.75, 0.75)
+		world_3d.add_child(c_inst)
+
+	# 2. Antique Desk Bell on right of counter
+	var bell = AssetRegistry.get_model_scene("prop_bell")
+	if bell:
+		var b_inst = bell.instantiate()
+		b_inst.position = Vector3(0.44, 0.33, 0.14)
+		b_inst.scale = Vector3(0.85, 0.85, 0.85)
+		world_3d.add_child(b_inst)
+
+	# 3. Open Ledger & Quill on right
+	var ledger = AssetRegistry.get_model_scene("prop_ledger")
+	if ledger:
+		var l_inst = ledger.instantiate()
+		l_inst.position = Vector3(0.42, 0.33, -0.06)
+		l_inst.rotation_degrees = Vector3(0, -18, 0)
+		l_inst.scale = Vector3(0.8, 0.8, 0.8)
+		world_3d.add_child(l_inst)
+
+	# 4. Shelf decors in background
+	var shelf_l = AssetRegistry.get_model_scene("prop_shelf")
+	if shelf_l:
+		var s_inst = shelf_l.instantiate()
+		s_inst.position = Vector3(-1.3, 0.75, -0.9)
+		s_inst.scale = Vector3(0.9, 0.9, 0.9)
+		world_3d.add_child(s_inst)
+
+	var shelf_r = AssetRegistry.get_model_scene("prop_shelf")
+	if shelf_r:
+		var s_inst2 = shelf_r.instantiate()
+		s_inst2.position = Vector3(1.3, 0.75, -0.9)
+		s_inst2.rotation_degrees = Vector3(0, 180, 0)
+		s_inst2.scale = Vector3(0.9, 0.9, 0.9)
+		world_3d.add_child(s_inst2)
+
+	# 5. Floating Dust Motes (CPUParticles3D)
+	var dust := CPUParticles3D.new()
+	dust.amount = 30
+	dust.lifetime = 5.0
+	dust.preprocess = 2.5
+	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	dust.emission_box_extents = Vector3(0.7, 0.4, 0.3)
+	dust.gravity = Vector3(0, 0.008, 0)
+	dust.initial_velocity_min = 0.005
+	dust.initial_velocity_max = 0.015
+
+	var dust_mat := StandardMaterial3D.new()
+	dust_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dust_mat.albedo_color = Color(1.0, 0.82, 0.4, 0.35)
+	dust_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+	var dust_mesh := SphereMesh.new()
+	dust_mesh.radius = 0.003
+	dust_mesh.height = 0.006
+	dust_mesh.material = dust_mat
+	dust.mesh = dust_mesh
+	dust.position = Vector3(0, 0.65, -0.15)
+	world_3d.add_child(dust)
+
 func _update_ui() -> void:
 	_update_topbar()
 	lbl_speaker.text = "%s (%s)" % [current_customer.get_display_name(I18n.current_language), customer_trait]
 	lbl_item_name.text = current_item.get_display_name(I18n.current_language)
-	lbl_item_price.text = "%d G" % int(current_price)
+	lbl_item_price.text = "🪙 %d G" % int(current_price)
 	patience_bar.value = current_patience
+
+	# Dynamic color styling for patience bar
+	var bar_sb := StyleBoxFlat.new()
+	bar_sb.corner_radius_top_left = 4
+	bar_sb.corner_radius_top_right = 4
+	bar_sb.corner_radius_bottom_right = 4
+	bar_sb.corner_radius_bottom_left = 4
+	if current_patience > 60.0:
+		bar_sb.bg_color = Color(0.2, 0.85, 0.4, 0.9)
+	elif current_patience > 30.0:
+		bar_sb.bg_color = Color(0.95, 0.75, 0.2, 0.9)
+	else:
+		bar_sb.bg_color = Color(0.9, 0.2, 0.2, 0.9)
+	patience_bar.add_theme_stylebox_override("fill", bar_sb)
 
 func _play_dialogue(text: String) -> void:
 	lbl_dialogue.text = text
@@ -207,7 +291,7 @@ func _on_inspect_pressed() -> void:
 func _on_inspection_closed(flaws_found: int) -> void:
 	if flaws_found > 0:
 		GameState.add_insight(flaws_found * 5)
-		_play_dialogue("Kusurları fark ettin! (Sezgi Puanı kazanıldı)")
+		_play_dialogue("Kusurları fark ettin! (+%d Sezgi Puanı)" % (flaws_found * 5))
 	_update_ui()
 
 func _on_pawn_pressed() -> void:

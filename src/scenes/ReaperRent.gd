@@ -1,6 +1,7 @@
 extends Control
 ## Reaper Landlord Rent Collection Scene (Azrail Ev Sahibi & Kira Gecesi)
 
+@onready var reaper_anchor: Node3D = $SubViewportContainer/SubViewport/World3D/ReaperAnchor
 @onready var lbl_dialogue: Label = $UI/Panel/VBox/LblDialogue
 @onready var lbl_cost: Label = $UI/Panel/VBox/LblCost
 @onready var btn_pay: Button = $UI/Panel/VBox/BtnPay
@@ -12,15 +13,25 @@ func _ready() -> void:
 	rent_amount = Pricing.calculate_rent(GameState.day, GameState.shop_tier)
 	lbl_cost.text = "Gereken Mahzen Kirası: %d G (Mevcut Altın: %d G)" % [int(rent_amount), int(GameState.gold)]
 
+	# Instance 3D Reaper Model
+	var packed: PackedScene = AssetRegistry.get_model_scene("npc_reaper_landlord")
+	if packed and reaper_anchor:
+		reaper_anchor.add_child(packed.instantiate())
+
 	btn_pay.pressed.connect(_on_pay_pressed)
 	btn_cannot_pay.pressed.connect(_on_cannot_pay_pressed)
 
 	btn_pay.disabled = (GameState.gold < rent_amount)
 	AudioEngine.play_sfx("skeleton_bone_rattle")
 
+func _process(delta: float) -> void:
+	if reaper_anchor and reaper_anchor.get_child_count() > 0:
+		var t: float = Time.get_ticks_msec() / 1000.0
+		reaper_anchor.get_child(0).position.y = sin(t * 1.5) * 0.03
+
 func _on_pay_pressed() -> void:
 	if GameState.remove_gold(rent_amount):
-		GameState.add_insight(25) # Bonus insight for on-time payment
+		GameState.add_insight(25)
 		AudioEngine.play_sfx("coin_jingle")
 		lbl_dialogue.text = "Azrail: 'Bu gecelik canını ve dükkanını bağışlıyorum ölümlü... 5 gün sonra tekrar görüşeceğiz.'"
 		btn_pay.disabled = true

@@ -1,14 +1,15 @@
 extends Control
 ## Main Menu for "Ölülerin Antikacısı"
 
-@onready var title_label: Label = $UI/CenterBox/VBox/TitleLabel
-@onready var btn_new_game: Button = $UI/CenterBox/VBox/BtnNewGame
-@onready var btn_continue: Button = $UI/CenterBox/VBox/BtnContinue
-@onready var btn_settings: Button = $UI/CenterBox/VBox/BtnSettings
-@onready var btn_codex: Button = $UI/CenterBox/VBox/BtnCodex
-@onready var btn_exit: Button = $UI/CenterBox/VBox/BtnExit
+@onready var title_label: Label = $UI/TitleBox/TitleLabel
+@onready var btn_new_game: Button = $UI/MenuBox/BtnNewGame
+@onready var btn_continue: Button = $UI/MenuBox/BtnContinue
+@onready var btn_settings: Button = $UI/MenuBox/BtnSettings
+@onready var btn_codex: Button = $UI/MenuBox/BtnCodex
+@onready var btn_exit: Button = $UI/MenuBox/BtnExit
 @onready var btn_lang_tr: Button = $UI/LangBox/BtnTR
 @onready var btn_lang_en: Button = $UI/LangBox/BtnEN
+@onready var center_relic: Node3D = $SubViewportContainer/SubViewport/World3D/CenterRelic
 
 func _ready() -> void:
 	btn_new_game.pressed.connect(_on_new_game_pressed)
@@ -23,6 +24,10 @@ func _ready() -> void:
 	btn_continue.disabled = not SaveSystem.has_save_file()
 	_refresh_texts()
 
+func _process(delta: float) -> void:
+	if center_relic:
+		center_relic.rotate_y(delta * 0.7)
+
 func _refresh_texts() -> void:
 	title_label.text = tr("APP_TITLE")
 	btn_new_game.text = tr("BTN_NEW_GAME")
@@ -33,7 +38,6 @@ func _refresh_texts() -> void:
 
 func _on_new_game_pressed() -> void:
 	AudioEngine.play_sfx("button_blip")
-	# Initialize fresh state
 	GameState.gold = 150.0
 	GameState.insight = 0
 	GameState.day = 1
@@ -43,7 +47,6 @@ func _on_new_game_pressed() -> void:
 	GameState.reputation = 50
 	GameState.inventory.clear()
 
-	# Give 3 starter items
 	var all_items: Array[ItemData] = ContentDatabase.get_all_items()
 	if all_items.size() >= 3:
 		GameState.add_to_inventory(all_items[0].duplicate_item())
