@@ -1,0 +1,46 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; but for this project we configure it according to the official spec.
+
+config_version=5
+
+[application]
+
+config/name="Ölülerin Antikacısı"
+config/description="Antique Shop of the Dead - Underworld Bargaining & Curio Simulation"
+run/main_scene="res://src/scenes/MainMenu.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+
+EventBus="*res://src/game/EventBus.gd"
+Rng="*res://src/game/Rng.gd"
+GameState="*res://src/game/GameState.gd"
+SaveSystem="*res://src/game/SaveSystem.gd"
+I18n="*res://src/game/I18n.gd"
+AssetRegistry="*res://src/game/AssetRegistry.gd"
+AudioEngine="*res://src/audio/AudioEngine.gd"
+
+[display]
+
+window/size/viewport_width=1080
+window/size/viewport_height=1920
+window/size/window_width_override=540
+window/size/window_height_override=960
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+window/handheld/orientation=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://src/data/translations.csv")
+locale/fallback="tr"

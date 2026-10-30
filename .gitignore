@@ -1,0 +1,14 @@
+# Environment variables & secrets
+.env
+
+# Godot engine cache
+.godot/
+*.translation
+
+# Aider caches
+.aider*
+!.aider.conf.yml
+
+# OS files
+.DS_Store
+Thumbs.db

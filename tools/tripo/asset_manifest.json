@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "default_model_version": "v2.5-20250123",
+  "assets": [
+    {
+      "id": "ancient_dagger",
+      "type": "item",
+      "prompt_en": "stylized low-poly ornate underworld ritual dagger, glowing runes, chipped obsidian blade, gold hilt",
+      "poly_budget": 3000,
+      "fallback_recipe": "dagger"
+    },
+    {
+      "id": "cursed_skull_goblet",
+      "type": "item",
+      "prompt_en": "low-poly stylized silver goblet embedded with a miniature horned demon skull, amethyst gems",
+      "poly_budget": 3000,
+      "fallback_recipe": "goblet"
+    },
+    {
+      "id": "grimoire_of_shadows",
+      "type": "item",
+      "prompt_en": "thick leatherbound dark grimoire book with eye symbol and iron lock, stylized fantasy",
+      "poly_budget": 3000,
+      "fallback_recipe": "book"
+    },
+    {
+      "id": "vampire_signet_ring",
+      "type": "item",
+      "prompt_en": "gothic vampire noble ruby signet ring, bat wings carving, dark silver, low poly",
+      "poly_budget": 2000,
+      "fallback_recipe": "ring"
+    },
+    {
+      "id": "lich_phylactery",
+      "type": "item",
+      "prompt_en": "glowing green mystical bone cage amulet holding a soul crystal, lich phylactery, low poly",
+      "poly_budget": 3000,
+      "fallback_recipe": "amulet"
+    },
+    {
+      "id": "spectral_hourglass",
+      "type": "item",
+      "prompt_en": "bronze antique hourglass filled with glowing ethereal ghost dust instead of sand, stylized",
+      "poly_budget": 3000,
+      "fallback_recipe": "hourglass"
+    },
+    {
+      "id": "zombie_plowshare",
+      "type": "item",
+      "prompt_en": "rustic rusty iron undead farm sickle with bone handle, weathered low poly",
+      "poly_budget": 2500,
+      "fallback_recipe": "sickle"
+    },
+    {
+      "id": "necro_censer",
+      "type": "item",
+      "prompt_en": "brass hanging incense burner censer with skull smoke vents and dark chains, stylized low poly",
+      "poly_budget": 3000,
+      "fallback_recipe": "censer"
+    },
+    {
+      "id": "ghoul_gnawed_bone",
+      "type": "item",
+      "prompt_en": "carved ancient mammoth femur bone with tribal runes, polished ivory, fantasy curio",
+      "poly_budget": 2000,
+      "fallback_recipe": "bone"
+    },
+    {
+      "id": "alchemical_elixir_vial",
+      "type": "item",
+      "prompt_en": "spiral glass flask potion bottle with bubbling purple liquid and cork stopper, stylized low poly",
+      "poly_budget": 2500,
+      "fallback_recipe": "vial"
+    },
+    {
+      "id": "gladiator_tattered_helm",
+      "type": "item",
+      "prompt_en": "bronze roman gladiator helmet with battle scratches and red horsehair plume, antique",
+      "poly_budget": 3000,
+      "fallback_recipe": "helmet"
+    },
+    {
+      "id": "victorian_mourning_locket",
+      "type": "item",
+      "prompt_en": "victorian black jet mourning locket with woven hair portrait inside, silver filigree",
+      "poly_budget": 2500,
+      "fallback_recipe": "locket"
+    },
+    {
+      "id": "smuggler_compass",
+      "type": "item",
+      "prompt_en": "brass underworld navigation compass with rotating astral dial and purple needle, stylized",
+      "poly_budget": 2500,
+      "fallback_recipe": "compass"
+    },
+    {
+      "id": "reaper_scythe_fragment",
+      "type": "item",
+      "prompt_en": "jagged fragment of a grim reaper scythe blade, dark shadowy steel with frost, fantasy low poly",
+      "poly_budget": 2500,
+      "fallback_recipe": "scythe_part"
+    },
+    {
+      "id": "embalming_canopic_jar",
+      "type": "item",
+      "prompt_en": "ancient sandstone canopic jar with jackal head lid, stylized egyptian hieroglyphs",
+      "poly_budget": 3000,
+      "fallback_recipe": "jar"
+    },
+    {
+      "id": "haunted_music_box",
+      "type": "item",
+      "prompt_en": "ornate wooden miniature music box with brass crank and a ghostly ballerina figure on top",
+      "poly_budget": 3000,
+      "fallback_recipe": "box"
+    },
+    {
+      "id": "soul_weavers_spindle",
+      "type": "item",
+      "prompt_en": "silver embroidery spindle wrapped with luminous blue ectoplasm thread, low poly fantasy",
+      "poly_budget": 2500,
+      "fallback_recipe": "spindle"
+    },
+    {
+      "id": "taxidermy_twoheaded_crow",
+      "type": "item",
+      "prompt_en": "antique taxidermy two-headed raven perched on a miniature dark wood pedestal, curio",
+      "poly_budget": 3000,
+      "fallback_recipe": "crow"
+    },
+    {
+      "id": "cursed_silver_coin",
+      "type": "item",
+      "prompt_en": "chunky ancient pirate silver doubloon with screaming face relief and skull on flipside",
+      "poly_budget": 1500,
+      "fallback_recipe": "coin"
+    },
+    {
+      "id": "banshee_tear_bottle",
+      "type": "item",
+      "prompt_en": "tear-shaped crystal perfume phial glowing with ethereal teal mist inside, silver cap",
+      "poly_budget": 2000,
+      "fallback_recipe": "phial"
+    },
+    {
+      "id": "gravekeeper_lantern",
+      "type": "item",
+      "prompt_en": "heavy cast-iron graveyard lantern with warm orange candle inside, soot and cobwebs",
+      "poly_budget": 3000,
+      "fallback_recipe": "lantern"
+    },
+    {
+      "id": "mummy_scarab_brooch",
+      "type": "item",
+      "prompt_en": "lapis lazuli and gold scarab beetle brooch with hieroglyphic engravings, stylized low poly",
+      "poly_budget": 2500,
+      "fallback_recipe": "brooch"
+    },
+    {
+      "id": "witch_wax_poppet",
+      "type": "item",
+      "prompt_en": "crude beeswax effigy voodoo doll stuck with antique bronze sewing pins, fabric ribbon",
+      "poly_budget": 2500,
+      "fallback_recipe": "poppet"
+    },
+    {
+      "id": "demonic_tarot_deck",
+      "type": "item",
+      "prompt_en": "stack of gilded dark tarot cards with crimson edge gilding and velvet wrap, fantasy",
+      "poly_budget": 2000,
+      "fallback_recipe": "cards"
+    },
+    {
+      "id": "crypt_master_keys",
+      "type": "item",
+      "prompt_en": "large ring of heavy skeleton keys with skull-shaped bits and tarnished brass finish",
+      "poly_budget": 2500,
+      "fallback_recipe": "keys"
+    },
+    {
+      "id": "gargoyle_stone_claw",
+      "type": "item",
+      "prompt_en": "weathered gray stone claw fragment from cathedral gargoyle statue, mossy crevices",
+      "poly_budget": 2500,
+      "fallback_recipe": "stone_claw"
+    },
+    {
+      "id": "executioner_mask",
+      "type": "item",
+      "prompt_en": "stitched dark leather executioner hood mask with round eyeholes and iron rivets, low poly",
+      "poly_budget": 2800,
+      "fallback_recipe": "mask"
+    },
+    {
+      "id": "necromantic_tome_scroll",
+      "type": "item",
+      "prompt_en": "unrolled parchment scroll with dark calligraphy runes and dried blood seals, bone rods",
+      "poly_budget": 2500,
+      "fallback_recipe": "scroll"
+    },
+    {
+      "id": "poisoners_ring",
+      "type": "item",
+      "prompt_en": "hollow brass renaissance poisoner poison compartment ring with hinged emerald lid",
+      "poly_budget": 2200,
+      "fallback_recipe": "poison_ring"
+    },
+    {
+      "id": "eldritch_conch_shell",
+      "type": "item",
+      "prompt_en": "black pearlescent spiral ocean conch shell engraved with tentacles and glowing eyes",
+      "poly_budget": 3000,
+      "fallback_recipe": "conch"
+    },
+    {
+      "id": "customer_gladiator_skeleton",
+      "type": "character",
+      "prompt_en": "stylized low-poly skeleton warrior with roman shoulder guard and belt, funny expressive skull",
+      "poly_budget": 6000,
+      "fallback_recipe": "char_skeleton"
+    },
+    {
+      "id": "customer_victorian_ghost",
+      "type": "character",
+      "prompt_en": "semi-transparent stylized floating victorian lady ghost in bonnet and lace gown, ethereal blue glow",
+      "poly_budget": 5000,
+      "fallback_recipe": "char_ghost"
+    },
+    {
+      "id": "customer_lich_scholar",
+      "type": "character",
+      "prompt_en": "wise ancient lich in purple embroidered scholar robes, crown of miniature horns, floating scrolls",
+      "poly_budget": 6500,
+      "fallback_recipe": "char_lich"
+    },
+    {
+      "id": "customer_necro_apprentice",
+      "type": "character",
+      "prompt_en": "nervous young human necromancer apprentice in oversized dark hood with potions on bandolier",
+      "poly_budget": 6000,
+      "fallback_recipe": "char_necro"
+    },
+    {
+      "id": "customer_ghoul_scavenger",
+      "type": "character",
+      "prompt_en": "hunched gray-skinned subterranean ghoul with burlap tunic and glowing yellow eyes, low poly",
+      "poly_budget": 5500,
+      "fallback_recipe": "char_ghoul"
+    },
+    {
+      "id": "customer_vampire_noble",
+      "type": "character",
+      "prompt_en": "dapper aristocratic vampire gentleman with tall collar velvet cape, monocle and fangs",
+      "poly_budget": 6000,
+      "fallback_recipe": "char_vampire"
+    },
+    {
+      "id": "customer_zombie_farmer",
+      "type": "character",
+      "prompt_en": "friendly green-skinned zombie peasant in patched denim overalls and straw hat, low poly",
+      "poly_budget": 5500,
+      "fallback_recipe": "char_zombie"
+    },
+    {
+      "id": "customer_midnight_smuggler",
+      "type": "character",
+      "prompt_en": "mysterious shadowy cloaked underworld rogue merchant with many inner coat pockets and glowing pipe",
+      "poly_budget": 6000,
+      "fallback_recipe": "char_smuggler"
+    },
+    {
+      "id": "npc_reaper_landlord",
+      "type": "character",
+      "prompt_en": "tall imposing grim reaper in billowing tattered black cowl, bony hands holding ledger book",
+      "poly_budget": 7000,
+      "fallback_recipe": "char_reaper"
+    },
+    {
+      "id": "prop_shop_counter",
+      "type": "prop",
+      "prompt_en": "antique dark mahogany shop counter desk with brass fittings, velvet item display pad and register",
+      "poly_budget": 4000,
+      "fallback_recipe": "prop_counter"
+    },
+    {
+      "id": "prop_candlestick",
+      "type": "prop",
+      "prompt_en": "wrought-iron medieval 3-candle candelabra with melted wax drips, low poly",
+      "poly_budget": 1500,
+      "fallback_recipe": "prop_candle"
+    }
+  ]
+}
