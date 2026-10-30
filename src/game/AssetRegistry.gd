@@ -50,7 +50,7 @@ func _set_owner_recursive(node: Node, scene_root: Node) -> void:
 # HELPER: Procedural Mesh & Material Factory
 # -----------------------------------------------------------------------------
 
-func _create_mat(albedo: Color, roughness: float = 0.5, metallic: float = 0.0, emission: Color = Color.BLACK, emission_energy: float = 0.0, alpha: float = 1.0) -> StandardMaterial3D:
+func _create_mat(albedo: Color, roughness: float = 0.5, metallic: float = 0.0, emission: Color = Color.BLACK, emission_energy: float = 0.0, alpha: float = 1.0, has_outline: bool = true) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.diffuse_mode = StandardMaterial3D.DIFFUSE_TOON
 	mat.specular_mode = StandardMaterial3D.SPECULAR_TOON
@@ -63,6 +63,16 @@ func _create_mat(albedo: Color, roughness: float = 0.5, metallic: float = 0.0, e
 		mat.emission_energy_multiplier = emission_energy
 	if alpha < 0.99:
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+	if has_outline and alpha >= 0.99 and emission_energy < 1.0:
+		var outline := StandardMaterial3D.new()
+		outline.cull_mode = BaseMaterial3D.CULL_FRONT
+		outline.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		outline.albedo_color = Color(0.08, 0.06, 0.1, 1.0)
+		outline.grow = true
+		outline.grow_amount = 0.007
+		mat.next_pass = outline
+
 	return mat
 
 func _add_part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3 = Vector3.ZERO, rot_deg: Vector3 = Vector3.ZERO, scale: Vector3 = Vector3.ONE) -> MeshInstance3D:

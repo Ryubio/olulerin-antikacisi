@@ -41,11 +41,13 @@ const CustomerArchetypeScript = preload("res://src/data/CustomerArchetype.gd")
 var current_customer: CustomerArchetype
 var current_item: ItemData
 var current_price: float = 100.0
+var real_fair_price: float = 100.0
 var current_patience: float = 100.0
 var customer_intent: String = "SELL" # or "BUY"
 var customer_trait: String = "Greedy"
 var customers_today: int = 0
 var max_customers_today: int = 5
+var has_inspected_current_item: bool = false
 var _is_dragging_item: bool = false
 var _drag_prev_pos: Vector2
 
@@ -71,10 +73,15 @@ func _process(delta: float) -> void:
 	camera_3d.position.y = 0.72 + sin(t * 1.5) * 0.012
 	# 2. Candle flicker
 	candle_light.light_energy = 1.6 + sin(t * 12.0) * 0.15 + (randf() - 0.5) * 0.08
-	# 3. Customer idle bobbing & breathing
+	# 3. Customer idle bobbing, breathing & patience reaction
 	if customer_anchor.get_child_count() > 0:
 		var c_node = customer_anchor.get_child(0)
 		c_node.position.y = sin(t * 2.0) * 0.025
+		c_node.rotation.z = sin(t * 1.0) * 0.015
+		if current_patience < 35.0:
+			c_node.position.x = sin(t * 25.0) * 0.015
+		else:
+			c_node.position.x = 0.0
 	# 4. Item subtle display rotation when not dragged
 	if item_anchor.get_child_count() > 0 and not _is_dragging_item:
 		item_anchor.get_child(0).rotate_y(delta * 0.5)
@@ -112,19 +119,41 @@ func _spawn_next_customer() -> void:
 	current_patience = current_customer.base_patience
 
 	# Determine intent
-	customer_intent = "SELL" if randf() < 0.6 else "BUY"
+	if GameState.inventory.is_empty():
+		customer_intent = "SELL"
+	else:
+		customer_intent = "SELL" if randf() < 0.5 else "BUY"
 
 	# Select item
 	var all_items: Array[ItemData] = ContentDatabase.get_all_items()
-	if customer_intent == "BUY" and not GameState.inventory.is_empty():
+	if customer_intent == "BUY":
 		current_item = GameState.inventory[randi() % GameState.inventory.size()]
 	else:
-		customer_intent = "SELL"
 		current_item = all_items[randi() % all_items.size()].duplicate_item()
 
-	current_price = Pricing.calculate_fair_value(current_item.base_value, current_item.condition, current_item.authenticity)
+	real_fair_price = Pricing.calculate_fair_value(current_item.base_value, current_item.condition, current_item.authenticity)
+	has_inspected_current_item = false
+
 	if customer_intent == "SELL":
-		current_price = roundf(current_price * 0.85)
+		# The seller wants as much gold as possible!
+		# If fake, seller claims 100% authentic condition
+		var perceived_base: float = current_item.base_value * clampf(current_item.condition / 100.0, 0.1, 1.0)
+		var asking_multiplier: float = 1.30
+		match customer_trait:
+			"Greedy": asking_multiplier = randf_range(1.50, 1.80)
+			"Skeptical": asking_multiplier = randf_range(1.25, 1.45)
+			"Impatient": asking_multiplier = randf_range(1.15, 1.30)
+			"Generous": asking_multiplier = randf_range(0.95, 1.10)
+		current_price = roundf(perceived_base * asking_multiplier)
+	else:
+		# Buyer wants a steep discount!
+		var buyer_discount: float = 0.65
+		match customer_trait:
+			"Greedy": buyer_discount = randf_range(0.45, 0.60)
+			"Skeptical": buyer_discount = randf_range(0.55, 0.68)
+			"Impatient": buyer_discount = randf_range(0.65, 0.75)
+			"Generous": buyer_discount = randf_range(0.80, 0.90)
+		current_price = roundf(real_fair_price * buyer_discount)
 
 	_setup_3d_models()
 	_update_ui()
@@ -215,9 +244,14 @@ func _setup_counter_props() -> void:
 
 func _update_ui() -> void:
 	_update_topbar()
-	lbl_speaker.text = "%s (%s)" % [current_customer.get_display_name(I18n.current_language), customer_trait]
-	lbl_item_name.text = current_item.get_display_name(I18n.current_language)
-	lbl_item_price.text = "🪙 %d G" % int(current_price)
+	var intent_label = "[SATICI]" if customer_intent == "SELL" else "[ALICI]"
+	lbl_speaker.text = "%s %s (%s)" % [intent_label, current_customer.get_display_name(I18n.current_language), customer_trait]
+	
+	var fake_tag = " [SAHTE!]" if (has_inspected_current_item and not current_item.authenticity) else ""
+	lbl_item_name.text = "%s%s (Kondisyon: %%%d)" % [current_item.get_display_name(I18n.current_language), fake_tag, int(current_item.condition)]
+	
+	var price_tag = "İstenen: 🪙 %d G" if customer_intent == "SELL" else "Teklif: 🪙 %d G"
+	lbl_item_price.text = price_tag % int(current_price)
 	patience_bar.value = current_patience
 
 	# Dynamic color styling for patience bar
@@ -240,44 +274,100 @@ func _play_dialogue(text: String) -> void:
 
 func _on_accept_pressed() -> void:
 	if customer_intent == "SELL":
-		if GameState.remove_gold(current_price):
-			GameState.add_to_inventory(current_item)
-			AudioEngine.play_sfx("coin_jingle")
-			_play_dialogue(current_customer.get_dialog("accept", I18n.current_language))
-			await get_tree().create_timer(1.2).timeout
-			_spawn_next_customer()
+		if not GameState.remove_gold(current_price):
+			_play_dialogue("Yeterli altının yok! Satıcı kaşlarını çatıyor.")
+			AudioEngine.play_sfx("desk_slam")
+			return
+
+		GameState.add_to_inventory(current_item)
+		AudioEngine.play_sfx("coin_jingle")
+
+		if not current_item.authenticity:
+			# Player got scammed by buying a fake at high price!
+			_play_dialogue(current_customer.get_display_name(I18n.current_language) + ": (Sinsi sinsi sırıttı!) DİKKAT: Sahte antikayı fahiş fiyata aldın!")
+			AudioEngine.play_sfx("fail_stinger")
+		elif current_price <= real_fair_price * 0.85:
+			_play_dialogue(current_customer.get_display_name(I18n.current_language) + ": 'Harika bir pazarlık oldu, altınlar için teşekkürler!'")
 		else:
-			_play_dialogue("Yeterli altının yok!")
+			_play_dialogue(current_customer.get_dialog("accept", I18n.current_language))
+
+		await get_tree().create_timer(1.3).timeout
+		_spawn_next_customer()
 	else:
+		# Player is selling to customer. Check if item is fake!
+		if not current_item.authenticity:
+			var catch_chance = 0.85 if customer_trait == "Skeptical" else 0.45
+			if randf() < catch_chance:
+				AudioEngine.play_sfx("desk_slam")
+				GameState.add_gold(-25.0)
+				GameState.reputation = clampi(GameState.reputation - 15, 0, 100)
+				EventBus.reputation_changed.emit(GameState.reputation)
+				_play_dialogue(current_customer.get_display_name(I18n.current_language) + ": 'Bu antika SAHTE! Bizi aptal mı sandın?!' (-15 İtibar, -25 G Ceza)")
+				await get_tree().create_timer(2.0).timeout
+				_spawn_next_customer()
+				return
+
 		GameState.add_gold(current_price)
 		GameState.remove_from_inventory(current_item)
 		AudioEngine.play_sfx("coin_jingle")
-		_play_dialogue(current_customer.get_dialog("accept", I18n.current_language))
-		await get_tree().create_timer(1.2).timeout
+
+		if current_price >= real_fair_price * 1.15:
+			_play_dialogue(current_customer.get_display_name(I18n.current_language) + ": 'Pahalıya geldi ama koleksiyonum için değer!'")
+		else:
+			_play_dialogue(current_customer.get_dialog("accept", I18n.current_language))
+
+		await get_tree().create_timer(1.3).timeout
 		_spawn_next_customer()
 
 func _on_raise_pressed() -> void:
-	# Trigger bargaining duel to raise price
+	if customer_intent == "SELL":
+		_play_dialogue(current_customer.get_display_name(I18n.current_language) + ": 'Zaten ben satıyorum, bana zam mı yapacaksın?! İndirim iste!'")
+		AudioEngine.play_sfx("button_blip")
+		return
+
+	# Trigger bargaining duel to raise selling price
 	if duel_overlay:
 		duel_overlay.start_duel(current_price, 1.25, customer_trait)
 
 func _on_discount_pressed() -> void:
-	current_price = roundf(current_price * 0.80)
-	current_patience = clampf(current_patience + 15.0, 0.0, 100.0)
-	_update_ui()
-	_play_dialogue(current_customer.get_dialog("haggle", I18n.current_language))
+	if customer_intent == "SELL":
+		# Player asks seller for discount
+		var target_price = roundf(current_price * 0.80)
+		var eval_res = Pricing.evaluate_offer(target_price, real_fair_price, "SELL", customer_trait, current_patience)
+		current_patience -= eval_res["patience_penalty"]
+
+		if eval_res["accepted"]:
+			current_price = target_price
+			_play_dialogue(current_customer.get_display_name(I18n.current_language) + ": 'Pekala... %d G'ye düşüyorum, anlaştık mı?'" % int(current_price))
+		else:
+			current_price = eval_res["counter_offer"]
+			_play_dialogue(current_customer.get_display_name(I18n.current_language) + ": 'O kadar inemem! En son %d G olur.'" % int(current_price))
+			AudioEngine.play_sfx("desk_slam")
+
+		if current_patience <= 0.0:
+			_play_dialogue(current_customer.get_display_name(I18n.current_language) + ": 'Sabrımı tükettin! Malımı başkasına satarım!'")
+			AudioEngine.play_sfx("desk_slam")
+			await get_tree().create_timer(1.2).timeout
+			_spawn_next_customer()
+			return
+		_update_ui()
+	else:
+		current_price = roundf(current_price * 0.90)
+		current_patience = clampf(current_patience + 20.0, 0.0, 100.0)
+		_play_dialogue(current_customer.get_display_name(I18n.current_language) + ": 'İndirim için sağ ol! Bu fiyata daha sıcağım.'")
+		_update_ui()
 
 func _on_duel_completed(success: bool, multiplier: float) -> void:
 	if success:
 		current_price = roundf(current_price * multiplier)
 		AudioEngine.play_sfx("success_stinger")
-		_play_dialogue("Pekala... Bu fiyata razıyım.")
+		_play_dialogue(current_customer.get_display_name(I18n.current_language) + ": 'Pekala... Etkileyici bir pazarlık, %d G olsun.'" % int(current_price))
 	else:
-		current_patience -= 30.0
+		current_patience -= 35.0
 		AudioEngine.play_sfx("desk_slam")
 		_play_dialogue(current_customer.get_dialog("refuse", I18n.current_language))
 		if current_patience <= 0.0:
-			await get_tree().create_timer(1.0).timeout
+			await get_tree().create_timer(1.2).timeout
 			_spawn_next_customer()
 			return
 	_update_ui()
@@ -285,13 +375,21 @@ func _on_duel_completed(success: bool, multiplier: float) -> void:
 func _on_inspect_pressed() -> void:
 	if inspection_overlay:
 		inspection_overlay.open_inspection(current_item)
-		current_patience -= 10.0
+		current_patience -= 12.0
 		_update_ui()
 
 func _on_inspection_closed(flaws_found: int) -> void:
+	has_inspected_current_item = true
 	if flaws_found > 0:
-		GameState.add_insight(flaws_found * 5)
-		_play_dialogue("Kusurları fark ettin! (+%d Sezgi Puanı)" % (flaws_found * 5))
+		GameState.add_insight(flaws_found * 10)
+		if not current_item.authenticity:
+			current_price = roundf(real_fair_price * 0.85)
+			_play_dialogue("Kusurları yakaladın: 'Bu parça sahte!' Satıcı kekeleyerek fiyatı %d G'ye kırdı!" % int(current_price))
+			AudioEngine.play_sfx("success_stinger")
+		else:
+			_play_dialogue("Kusurları inceledin (+%d SP). Gerçek Değer: ~%d G." % [flaws_found * 10, int(real_fair_price)])
+	else:
+		_play_dialogue("İncelemeyi tamamladın. Tahmini piyasa değeri: ~%d G." % int(real_fair_price))
 	_update_ui()
 
 func _on_pawn_pressed() -> void:

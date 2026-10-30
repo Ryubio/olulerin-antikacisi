@@ -2,10 +2,10 @@ extends Control
 ## Reaper Landlord Rent Collection Scene (Azrail Ev Sahibi & Kira Gecesi)
 
 @onready var reaper_anchor: Node3D = $SubViewportContainer/SubViewport/World3D/ReaperAnchor
-@onready var lbl_dialogue: Label = $UI/Panel/VBox/LblDialogue
-@onready var lbl_cost: Label = $UI/Panel/VBox/LblCost
-@onready var btn_pay: Button = $UI/Panel/VBox/BtnPay
-@onready var btn_cannot_pay: Button = $UI/Panel/VBox/BtnCannotPay
+@onready var lbl_dialogue: Label = $UI/Panel/Margin/VBox/LblDialogue
+@onready var lbl_cost: Label = $UI/Panel/Margin/VBox/LblCost
+@onready var btn_pay: Button = $UI/Panel/Margin/VBox/BtnPay
+@onready var btn_cannot_pay: Button = $UI/Panel/Margin/VBox/BtnCannotPay
 
 var rent_amount: float = 100.0
 
