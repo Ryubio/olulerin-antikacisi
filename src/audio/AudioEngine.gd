@@ -11,15 +11,17 @@ var _sounds: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	# Setup audio players pool
+	# Setup audio players pool with comfortable startup volume (-70% reduction)
 	for i in range(8):
 		var p := AudioStreamPlayer.new()
 		p.bus = "SFX"
+		p.volume_db = -12.0
 		add_child(p)
 		_sfx_players.append(p)
 
 	_bgm_player = AudioStreamPlayer.new()
 	_bgm_player.bus = "Music"
+	_bgm_player.volume_db = -16.0
 	add_child(_bgm_player)
 
 	_generate_all_sfx()
@@ -89,7 +91,7 @@ func _synth_tones(freqs: Array[float], durations: Array[float], wave_type: Strin
 					val = (fmod(t * freq, 1.0) * 2.0) - 1.0
 				_: # sine
 					val = sin(2.0 * PI * freq * t)
-			var byte_val: int = clampi(int(128.0 + (val * env * 110.0)), 0, 255)
+			var byte_val: int = clampi(int(128.0 + (val * env * 35.0)), 0, 255)
 			bytes.append(byte_val)
 	return _create_wav(bytes)
 
@@ -100,7 +102,7 @@ func _synth_slam(freq: float, duration: float) -> AudioStreamWAV:
 		var t: float = float(s) / float(SAMPLE_RATE)
 		var env: float = exp(-t * 12.0)
 		var val: float = sin(2.0 * PI * freq * t) + ((randf() * 2.0 - 1.0) * 0.4)
-		var byte_val: int = clampi(int(128.0 + (val * env * 120.0)), 0, 255)
+		var byte_val: int = clampi(int(128.0 + (val * env * 36.0)), 0, 255)
 		bytes.append(byte_val)
 	return _create_wav(bytes)
 
@@ -113,7 +115,7 @@ func _synth_slide(start_f: float, end_f: float, duration: float, wave_type: Stri
 		var t: float = float(s) / float(SAMPLE_RATE)
 		var env: float = sin(progress * PI)
 		var val: float = (fmod(t * f, 1.0) * 2.0) - 1.0 if wave_type == "saw" else sin(2.0 * PI * f * t)
-		var byte_val: int = clampi(int(128.0 + (val * env * 110.0)), 0, 255)
+		var byte_val: int = clampi(int(128.0 + (val * env * 35.0)), 0, 255)
 		bytes.append(byte_val)
 	return _create_wav(bytes)
 
@@ -126,7 +128,7 @@ func _synth_wobble(f1: float, f2: float, duration: float) -> AudioStreamWAV:
 		var cur_f: float = lerpf(f1, f2, (lfo + 1.0) * 0.5)
 		var val: float = sin(2.0 * PI * cur_f * t)
 		var env: float = sin(float(s) / float(total_samples) * PI)
-		var byte_val: int = clampi(int(128.0 + (val * env * 90.0)), 0, 255)
+		var byte_val: int = clampi(int(128.0 + (val * env * 28.0)), 0, 255)
 		bytes.append(byte_val)
 	return _create_wav(bytes)
 
@@ -137,7 +139,7 @@ func _synth_percussion_burst(clicks: int, spacing: float) -> AudioStreamWAV:
 		for s in range(click_samples):
 			var env: float = exp(-float(s) / 50.0)
 			var val: float = (randf() * 2.0 - 1.0) * env
-			var byte_val: int = clampi(int(128.0 + (val * 110.0)), 0, 255)
+			var byte_val: int = clampi(int(128.0 + (val * 35.0)), 0, 255)
 			bytes.append(byte_val)
 	return _create_wav(bytes)
 
@@ -147,7 +149,7 @@ func _synth_noise(duration: float) -> AudioStreamWAV:
 	for s in range(total):
 		var env: float = 1.0 - (float(s) / float(total))
 		var val: float = (randf() * 2.0 - 1.0) * env
-		bytes.append(clampi(int(128.0 + val * 80.0), 0, 255))
+		bytes.append(clampi(int(128.0 + val * 25.0), 0, 255))
 	return _create_wav(bytes)
 
 # ----------------- PROCEDURAL CHIPTUNE BGM -----------------
@@ -174,11 +176,12 @@ func _start_procedural_chiptune_bgm() -> void:
 		var sub_beat: float = fmod(t, beat_dur)
 		var noise: float = (randf() * 2.0 - 1.0) * exp(-sub_beat * 35.0) if sub_beat < 0.08 else 0.0
 
-		var mixed: float = (lead * 0.22) + (bass * 0.35) + (noise * 0.15)
-		var byte_val: int = clampi(int(128.0 + mixed * 85.0), 0, 255)
+		var mixed: float = (lead * 0.16) + (bass * 0.25) + (noise * 0.08)
+		# Master digital volume lowered by ~70% (25.0 vs 85.0)
+		var byte_val: int = clampi(int(128.0 + mixed * 25.0), 0, 255)
 		bytes.append(byte_val)
 
 	var bgm_wav: AudioStreamWAV = _create_wav(bytes, true)
 	_bgm_player.stream = bgm_wav
-	_bgm_player.volume_db = -6.0
+	_bgm_player.volume_db = -18.0
 	_bgm_player.play()

@@ -14,6 +14,10 @@ extends Control
 func _ready() -> void:
 	btn_back.pressed.connect(func(): get_tree().change_scene_to_file("res://src/scenes/MainMenu.tscn"))
 
+	slider_master.value = db_to_linear(AudioServer.get_bus_volume_db(0))
+	slider_music.value = db_to_linear(AudioServer.get_bus_volume_db(1))
+	slider_sfx.value = db_to_linear(AudioServer.get_bus_volume_db(2))
+
 	slider_master.value_changed.connect(func(val): AudioServer.set_bus_volume_db(0, linear_to_db(val)))
 	slider_music.value_changed.connect(func(val): AudioServer.set_bus_volume_db(1, linear_to_db(val)))
 	slider_sfx.value_changed.connect(func(val): AudioServer.set_bus_volume_db(2, linear_to_db(val)))
