@@ -1,0 +1,94 @@
+You are a senior Godot 4 game developer, technical artist and AI-asset-pipeline engineer. Build a COMPLETE, polished, fully playable 3D game from scratch in ONE run. Do not ask me questions. Do not leave TODOs, stubs, placeholders or "implement later" comments. Make every decision yourself, create all files, import assets, run headless checks, fix every error, and only finish when the project loads and runs without errors or warnings in the Godot console.
+
+GAME: "Ölülerin Antikacısı" (Antique Shop of the Dead)
+A stylized low-poly 3D shop-management + bargaining simulation for MOBILE PORTRAIT (9:16). Inspired by Dealer's Life, Papers Please and classic fantasy dungeon crawlers. The player owns an eerie underworld antique shop where ghosts, skeletons, vampires, zombies, ghouls, necromancers and liches buy, sell, barter and pawn curios. The world is a moody, candle-lit 3D diorama: fixed/slightly-moving cameras, real 3D characters, 3D items you can rotate and inspect, 2D UI on top.
+
+TECH STACK (mandatory)
+- Godot 4.3+ (latest stable available), GDScript with static typing everywhere (typed vars, typed function signatures, no untyped Variant unless unavoidable). Renderer: Compatibility (or Mobile) so it runs well on mobile and web; export presets for Android and Web must be configured.
+- Project settings: viewport 1080x1920, stretch mode canvas_items / aspect keep, portrait orientation. On desktop, run in a window with the same 9:16 aspect; extra window area is dark. Touch-friendly (min 44px / ~120px at 1080 width targets), no hover-only interactions. Also support keyboard/mouse shortcuts on desktop, and emulate touch from mouse.
+- Architecture: autoload singletons (GameState, SaveSystem, AudioEngine, I18n, EventBus, Rng, AssetRegistry), scene-per-screen, signals over polling, custom Resource classes (ItemData, CustomerArchetype, SkillData, NewsEntry, RandomEvent, VipData) with .tres data or JSON loaded into typed objects. No god-scripts; small focused scenes.
+- Look: stylized low-poly 3D with toon/cel shading + outline (spatial shader), warm candlelight OmniLights with flicker, volumetric-looking fog (WorldEnvironment fog + glow), dust particles (GPUParticles3D / CPUParticles3D for web), optional pixelation/dither post-process (SubViewport or screen-space shader) to keep a retro "PS1 / pixel" flavor. Optional CRT scanline + vignette overlay (toggleable in settings). Fonts: "Press Start 2P" and "Silkscreen" (download the .ttf files from Google Fonts / fonts repo into res://assets/fonts/, include OFL licenses; fall back to a bundled system font if the download is blocked).
+- Audio: 100% procedural 8-bit audio generated at runtime with AudioStreamGenerator + AudioStreamGeneratorPlayback (or pre-rendered AudioStreamWAV buffers synthesized in code). NO audio asset files. Implement an AudioEngine autoload with: coin jingle, register ding, ghost murmur, skeleton bone rattle, zombie groan, desk slam, success/fail stingers, button blips, restoration sounds (scrub, polish, purify), and a looping dynamic chiptune background music (square/triangle/noise channels, minor-key spooky melody; tempo and intensity rise during bargaining duels and the rent-due night). Master/Music/SFX buses with volume sliders + mute. Handle web audio unlock on first user gesture. Spatialize a few SFX with AudioStreamPlayer3D where it makes sense.
+- Languages: full Turkish and English via Godot's translation system (CSV or PO imported as Translation, tr() keys, TranslationServer.set_locale). ALL UI, dialogue, item names/descriptions, news and lore must exist in both. No hardcoded user-facing strings in scenes or scripts. Default = Turkish. Language toggle on the main menu and in settings.
+- Tests: use GUT (install the addon from its GitHub release / Asset Library files into addons/gut) or a minimal custom headless test runner. Unit tests are mandatory for pricing.gd, the seeded RNG, the save/load round-trip, rent logic and pawn logic. Tests must run with godot --headless -s addons/gut/gut_cmdln.gd (or equivalent) and pass.
+
+3D ASSET PIPELINE WITH TRIPO AI (mandatory, build this first)
+The game's characters, items, props and shop environments are 3D models. You must generate them with Tripo AI (https://www.tripo3d.ai, developer API at https://platform.tripo3d.ai) wherever possible, and ship a robust fallback so the game never depends on it at runtime.
+1. Use the official Tripo REST API. The API key to use is: `<TRIPO_API_KEY .env dosyasinda>`. Store it securely or write it into a git-ignored `.env` file at the project root (`TRIPO_API_KEY=<TRIPO_API_KEY .env dosyasinda>`). Endpoints use Bearer token auth at https://api.tripo3d.ai/v2/openapi/task.
+2. Build an editor-independent generation tool in tools/tripo/ (Python 3 script using requests):
+  - Reads tools/tripo/asset_manifest.json listing EVERY asset: id, type, prompt_en, optional negative_prompt, target poly budget, rigging/animation needs, and procedural fallback recipe id.
+  - Submits tasks, polls with backoff, downloads GLB into res://assets/models/<type>/<id>.glb, writes a sidecar <id>.meta.json, and is idempotent (skips unchanged prompt hashes, supports --only, --dry-run, --max-credits, --force).
+  - Logs a clear generation report (tools/tripo/report.md).
+3. Godot-side import and optimization step (tools/post_import.gd run headless): re-import GLBs, enforce poly/texture budgets (characters ≤ 8k tris, items ≤ 3k tris, props ≤ 4k, environments ≤ 30k; textures ≤ 1024px, mipmaps, VRAM compression), center pivots, normalize scale, generate collision shapes, and wrap each model in a .tscn wrapper scene.
+4. AssetRegistry autoload maps asset ids → PackedScene. If a Tripo GLB exists, use it; otherwise automatically build a high-quality procedural fallback from Godot primitives/CSG/ArrayMesh so the whole game is fully playable with zero credits or no API key.
+5. Run the pipeline automatically using the provided API key to generate assets if possible; otherwise, ship fallbacks and add a section in the README titled "Generate real Tripo assets" with exact commands.
+6. Provenance: keep assets/CREDITS.md with generator info per asset.
+
+VISUALS & SCENES
+- Shop Counter scene (main screen): 3D diorama viewed from a slightly low, gently swaying camera. Customer 3D model stands behind counter, item sits on a velvet pad and can be rotated with drag. Candle flicker, dust motes, cobwebs, event-reactive props. UI dialog box with typewriter text, patience mood icon, touch-reachable action buttons.
+- Customers: 8+ archetypes with 3D models plus procedural idle animation (breathing/bobbing, blinking, jaw rattle, ghost flicker, head tilt), procedural walk-in/out tweens, and reaction animations (happy hop, angry shake, shocked recoil, lying twitch).
+- Items: 30+ distinct 3D item models with an inspection layer (overlay mesh/decal with micro-flaw hotspots revealed via magnifying lens).
+- Magnifying Glass inspection (3D): SubViewport / inspection mode where player drags a lens over the item to find hidden flaws by keeping the lens center on hotspots. Rotate item to access back/sides. Inspecting costs customer patience.
+- Shop tiers: Tier 1 Humble Cellar, Tier 2 Warm Heirloom Room, Tier 3 Necro Palace as distinct 3D environments with smooth cinematic camera transitions on upgrade.
+- Reaper landlord scene: dramatic 3D scene with Reaper model, cold lighting, fog, camera push-in, scripted dialogue, sound stinger.
+- Newspaper: 3D newspaper prop lands on counter; camera pushes in to a readable UI-rendered page.
+- Transitions: pixel/dither wipe shader between screens.
+- Juice: screen shake on desk slam, coin particles, skull puffs on fail, camera punch-ins on big deals, bloom glow on rare items, hitstop on duel hits.
+
+CORE LOOP (one "day" = shop day + night)
+1. MORNING: Yeraltı Postası (Daily Newspaper): headline, satirical obituaries, classifieds, and market-trend box modifying category prices that day, plus story-flavored random events.
+2. SHOP DAY: queue of 5–9 procedural customers. Each has archetype, intent (BUY/SELL), budget, personality trait (Greedy, Impatient, Skeptical, Generous), hidden patience meter, taste, and TR/EN dialog lines for all situations.
+3. NIGHT: summary screen, upkeep, optional Restoration Workshop, Grimoire skill purchases, shop upgrades, Black Market, and Crypt Rent check every 5th night.
+
+ITEMS & APPRAISAL
+- Item data: id, names (tr/en), category, era, rarity, base value, authenticity (real/fake), flaws[] (condition 0–100, types, 3D hotspot positions), hidden multiplier, origin story text, model id.
+- Sellers may lie based on trait. Fakes have 1–4 detectable flaws.
+- Appraisal Eye skill: highlights hotspots, reveals authenticity hints, origin, and hidden multipliers.
+- Lie Detector skill: visible "tell" animation when a seller lies.
+- Buying fakes is a loss; selling fakes to skeptical customers causes reputation loss and refund demands.
+
+BARGAINING
+Counter actions: [Accept], [+25% Raise], [-20% Discount], [Offer Another Item], [Barter], [Pawn].
+- Fair value calculation module res://src/game/pricing.gd (pure static functions, unit-tested).
+- Pazarlık Düellosu (Bargaining Duel minigame): timing-based needle sweeping across colored zones (green sweet spot, yellow ok, red bad). Tap to stop. Frame-rate independent _process logic.
+- Barter and Pawn (lend coins against items with a return deadline and interest).
+- Necro-Hypnosis to force deals (limited charges per day).
+
+RESTORATION WORKSHOP (3D workshop table)
+3-step mini-flow: 1) Cleaning (scrub dirt mask), 2) Polishing (rhythmic tapping/circular motion), 3) Purifying (hold-and-release curse cleanse). Raises condition and sale value. Advanced tools unlocked via Grimoire.
+
+ECONOMY & SURVIVAL
+- Currency: Altın (Gold). Insight Points: Sezgi Puanı.
+- Crypt Rent: every 5 nights Reaper collects rent. On time → bonus Insight; Fail → eviction warnings (3 strikes = Game Over with Reaper ending).
+- Upkeep scales with tier. Inventory & display pedestals (limited slots).
+- 30-night campaign with multiple endings, plus unlockable endless mode. Difficulty selector (Easy/Normal/Hard). Automated headless simulation test for balance.
+
+KARA BÜYÜ GRIMOIRE (Skill Tree, spend Sezgi Puanı)
+Six skills (5 levels each): Silver Tongue, Appraisal Eye, Lie Detector, Necro-Hypnosis, Underworld Wholesale, Restoration Mastery, opened via an animated 3D/UI grimoire book.
+
+SHOP EXPANSION & BLACK MARKET
+Three shop tiers, Black Market at night for buying stock with risk of fakes.
+
+SCREENS & UX
+Main Menu, Interactive Tutorial, Newspaper, Shop Counter, Inspection overlay, Duel overlay, Inventory/Pedestals, Workshop, Grimoire, Shop Upgrade, Night Summary, Reaper Rent, Game Over/Endings, Settings, Codex/Collection book. Smooth transitions.
+
+CONTENT VOLUME
+- 30+ unique items with TR/EN text, categories, flaws, and hotspots.
+- 8+ customer archetypes, 4 traits, 6+ lines of dialog per situation per language, 5+ VIP characters with mini-quests.
+- 40+ newspaper headlines/obituaries/classifieds in both languages.
+- 12+ random events.
+
+ENGINEERING REQUIREMENTS
+- Folder structure: res://src/game, res://src/data, res://src/audio, res://src/scenes, res://src/ui, res://src/shaders, res://assets, res://tools, res://tests, addons/.
+- Strong static typing, decoupling via signals, object pooling, stable 60 FPS on mid-range mobile (Compatibility renderer), graphics quality settings.
+- Robust atomic save system in user:// with version field, autosave, mid-customer save/restore.
+- Edge cases handled (empty inventory, focus loss, web audio unlock, missing Tripo models / fallback assets).
+- Accessibility options (reduced-motion, text size, contrast).
+
+PROCESS & VALIDATION
+1. Detect/use Godot, create project.godot, input map, autoloads, bus layout, export presets.
+2. Build Tripo pipeline (using API key `<TRIPO_API_KEY .env dosyasinda>`) and procedural fallbacks first, run import optimization.
+3. Write all scripts, scenes, shaders, data, and translations fully.
+4. Validate: headless import, smoke-run every scene, run GUT unit tests (`godot --headless -s addons/gut/gut_cmdln.gd`), check for missing translation keys or errors.
+5. Self-playtest with a headless bot simulation, fix bugs.
+6. Export Web and Android debug presets, write README with requirements and Tripo generation guide.
