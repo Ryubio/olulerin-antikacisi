@@ -70,14 +70,14 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	# 1. Subtle camera breathing
 	var t: float = Time.get_ticks_msec() / 1000.0
-	camera_3d.position.y = 0.72 + sin(t * 1.5) * 0.012
+	camera_3d.position.y = 0.65 + sin(t * 1.5) * 0.006
 	# 2. Candle flicker
-	candle_light.light_energy = 1.6 + sin(t * 12.0) * 0.15 + (randf() - 0.5) * 0.08
+	candle_light.light_energy = 1.0 + sin(t * 10.0) * 0.12 + (randf() - 0.5) * 0.05
 	# 3. Customer idle bobbing, breathing & patience reaction
 	if customer_anchor.get_child_count() > 0:
 		var c_node = customer_anchor.get_child(0)
-		c_node.position.y = sin(t * 2.0) * 0.025
-		c_node.rotation.z = sin(t * 1.0) * 0.015
+		c_node.position.y = sin(t * 2.0) * 0.012
+		c_node.rotation.z = sin(t * 1.0) * 0.008
 		if current_patience < 35.0:
 			c_node.position.x = sin(t * 25.0) * 0.015
 		else:
