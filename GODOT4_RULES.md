@@ -1,66 +1,52 @@
 # GODOT 4.3+ GDSCRIPT KURALLARI VE YASAKLAR (QWEN EĞİTİM REHBERİ)
 
 > [!CRITICAL]
-> Godot 4.7 kullanıyoruz. Godot 3 sözdizimi KESİNLİKLE YASAKTIR ve hata verir.
+> Godot 4.7 kullanıyoruz. Python sözdizimi ve Godot 3 sözdizimi KESİNLİKLE YASAKTIR.
 
-## 1. Dosya İşlemleri (FileAccess / DirAccess)
-* ❌ YASAK: `var f = File.new()`, `f.open(...)` (Godot 3)
+## 1. Dizi (Array) Fonksiyonları
+* ❌ YASAK: `array.contains(item)` (Böyle bir fonksiyon yoktur!)
+* ✅ DOĞRU: `array.has(item)`
+* ❌ YASAK: Python List Comprehension: `[x for x in list]` (GDScript'te DESTEKLENMEZ, sözdizimi hatası verir!)
+* ✅ DOĞRU: Standart `for` döngüsü veya `.map()` kullanın:
+  ```gdscript
+  var result: Array = []
+  for item in source_array:
+      result.append(item.to_dict())
+  ```
+
+## 2. JSON İşlemleri (Godot 4)
+* ❌ YASAK: `JSON.print(...)`, `JSON.parse(...).result` (Godot 3 sözdizimidir!)
 * ✅ DOĞRU:
   ```gdscript
-  var file := FileAccess.open("user://savegame.json", FileAccess.WRITE)
+  var json_str: String = JSON.stringify(data, "\t")
+  var data = JSON.parse_string(json_str)
+  ```
+
+## 3. Dosya ve Dizin İşlemleri (FileAccess / DirAccess)
+* ❌ YASAK: `var f = File.new()`, `f.open(...)`
+* ✅ DOĞRU:
+  ```gdscript
+  var file := FileAccess.open("user://savegame.tmp", FileAccess.WRITE)
   if file:
-      file.store_string(json_string)
+      file.store_string(json_str)
       file.close()
-  ```
-  ```gdscript
-  var file := FileAccess.open("user://savegame.json", FileAccess.READ)
-  if file:
-      var content: String = file.get_as_text()
-      file.close()
+
+  var dir := DirAccess.open("user://")
+  if dir:
+      dir.rename("savegame.tmp", "savegame.json")
   ```
 
-## 2. Sinyaller (Signals)
-* ❌ YASAK: `emit_signal("offer_made", 100.0)`
+## 4. Çeviri ve Yerelleştirme (I18n)
+* ❌ YASAK: `TR[key]` veya `EN[key]`
 * ✅ DOĞRU:
   ```gdscript
-  signal offer_made(price: float)
-  # Çağırırken:
-  offer_made.emit(100.0)
+  TranslationServer.set_locale("tr")
+  var text: String = tr(key)
   ```
 
-## 3. Katı Statik Tipler (Strict Static Typing)
-* ❌ YASAK: `var health = 100`, `func get_price(item):`
-* ✅ DOĞRU:
+## 5. Sınıf Bağımlılıkları ve Preload
+* `ItemData` sınıfını kullanırken başına:
   ```gdscript
-  var health: int = 100
-  var item_data: ItemData = null
-  var items: Array[ItemData] = []
-  func get_price(item: ItemData, discount: float = 0.0) -> float:
+  const ItemDataScript = preload("res://src/data/ItemData.gd")
   ```
-
-## 4. 3D Düğümler (Node3D vs Spatial)
-* ❌ YASAK: `Spatial`, `KinematicBody`, `Position3D`
-* ✅ DOĞRU: `Node3D`, `CharacterBody3D`, `Marker3D`
-
-## 5. Zamanlayıcılar ve Bekleme (Timers / Tweens)
-* ❌ YASAK: `yield(get_tree().create_timer(1.0), "timeout")`
-* ✅ DOĞRU:
-  ```gdscript
-  await get_tree().create_timer(1.0).timeout
-  ```
-* ❌ YASAK: `var tween = Tween.new()`
-* ✅ DOĞRU:
-  ```gdscript
-  var tween: Tween = create_tween()
-  tween.tween_property(node, "position:y", 2.0, 0.5)
-  ```
-
-## 6. Prosedürel 8-bit Ses Üretimi
-* `AudioStreamWAV` nesnesini hafızada oluşturmak için:
-  ```gdscript
-  var wav := AudioStreamWAV.new()
-  wav.format = AudioStreamWAV.FORMAT_8_BITS # veya FORMAT_16_BITS
-  wav.mix_rate = 22050
-  wav.stereo = false
-  wav.data = byte_array
-  ```
+  veya doğrudan `ItemData` kullanın.

@@ -1,0 +1,110 @@
+[gd_scene load_steps=2 format=3 uid="uid://b1234mainmenu"]
+
+[ext_resource type="Script" path="res://src/scenes/MainMenu.gd" id="1_menu"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.04, 0.08, 1)
+
+[node name="UI" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterBox" type="CenterContainer" parent="UI"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="UI/CenterBox"]
+layout_mode = 2
+theme_override_constants/separation = 30
+
+[node name="TitleLabel" type="Label" parent="UI/CenterBox/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "ÖLÜLERİN ANTİKACISI"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="UI/CenterBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.65, 0.5, 1)
+theme_override_font_sizes/font_size = 22
+text = "Antique Shop of the Dead"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="UI/CenterBox/VBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+
+[node name="BtnNewGame" type="Button" parent="UI/CenterBox/VBox"]
+custom_minimum_size = Vector2(360, 70)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Yeni Oyun"
+
+[node name="BtnContinue" type="Button" parent="UI/CenterBox/VBox"]
+custom_minimum_size = Vector2(360, 70)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Devam Et"
+
+[node name="BtnCodex" type="Button" parent="UI/CenterBox/VBox"]
+custom_minimum_size = Vector2(360, 70)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Koleksiyon"
+
+[node name="BtnSettings" type="Button" parent="UI/CenterBox/VBox"]
+custom_minimum_size = Vector2(360, 70)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Ayarlar"
+
+[node name="BtnExit" type="Button" parent="UI/CenterBox/VBox"]
+custom_minimum_size = Vector2(360, 70)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Çıkış"
+
+[node name="LangBox" type="HBoxContainer" parent="UI"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 40.0
+offset_right = -40.0
+offset_bottom = 100.0
+grow_horizontal = 0
+theme_override_constants/separation = 20
+
+[node name="BtnTR" type="Button" parent="UI/LangBox"]
+custom_minimum_size = Vector2(80, 50)
+layout_mode = 2
+text = "TR"
+
+[node name="BtnEN" type="Button" parent="UI/LangBox"]
+custom_minimum_size = Vector2(80, 50)
+layout_mode = 2
+text = "EN"

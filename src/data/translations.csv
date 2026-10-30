@@ -1,0 +1,19 @@
+keys,tr,en
+APP_TITLE,Ölülerin Antikacısı,Antique Shop of the Dead
+BTN_ACCEPT,Kabul Et,Accept
+BTN_RAISE,+%25 Zam,+25% Raise
+BTN_DISCOUNT,-%20 İndirim,-20% Discount
+BTN_OTHER_ITEM,Başka Ürün Öner,Offer Another Item
+BTN_BARTER,Takas,Barter
+BTN_PAWN,Rehin Al,Pawn
+BTN_NEW_GAME,Yeni Oyun,New Game
+BTN_CONTINUE,Devam Et,Continue
+BTN_SETTINGS,Ayarlar,Settings
+BTN_CODEX,Koleksiyon,Codex
+BTN_EXIT,Çıkış,Exit
+LABEL_GOLD,Altın,Gold
+LABEL_INSIGHT,Sezgi Puanı,Insight
+LABEL_DAY,Gün,Day
+LABEL_REPUTATION,İtibar,Reputation
+LABEL_RENT_DUE,Kira Günü Yaklaşıyor!,Rent Due Approaching!
+DIALOG_REAPER_RENT,Kira zamanı geldi ölümlü...,Rent time has arrived mortal...

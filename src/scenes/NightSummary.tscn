@@ -1,0 +1,101 @@
+[gd_scene load_steps=2 format=3 uid="uid://cnightsummary12"]
+
+[ext_resource type="Script" path="res://src/scenes/NightSummary.gd" id="1_night"]
+
+[node name="NightSummary" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_night")
+
+[node name="Bg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.03, 0.06, 1)
+
+[node name="Panel" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(800, 1000)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -500.0
+offset_right = 400.0
+offset_bottom = 500.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="LblTitle" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "GÜN SONU"
+horizontal_alignment = 1
+
+[node name="LblGold" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 28
+text = "Mevcut Kasa: 150 G"
+horizontal_alignment = 1
+
+[node name="LblRentInfo" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 24
+text = "Kira Gününe Kalan: 4 Gün"
+horizontal_alignment = 1
+
+[node name="Actions" type="VBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="BtnWorkshop" type="Button" parent="Panel/VBox/Actions"]
+custom_minimum_size = Vector2(400, 70)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Restorasyon Atölyesi"
+
+[node name="BtnGrimoire" type="Button" parent="Panel/VBox/Actions"]
+custom_minimum_size = Vector2(400, 70)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Kara Büyü Grimoire (Yetenekler)"
+
+[node name="BtnBlackMarket" type="Button" parent="Panel/VBox/Actions"]
+custom_minimum_size = Vector2(400, 70)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Gece Karaborsası"
+
+[node name="BtnUpgrade" type="Button" parent="Panel/VBox/Actions"]
+custom_minimum_size = Vector2(400, 70)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Dükkanı Yükselt"
+
+[node name="Spacer" type="Control" parent="Panel/VBox"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+
+[node name="BtnNextDay" type="Button" parent="Panel/VBox"]
+custom_minimum_size = Vector2(400, 80)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 1, 0.5, 1)
+theme_override_font_sizes/font_size = 28
+text = "Sonraki Güne Geç"

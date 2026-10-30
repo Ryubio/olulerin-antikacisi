@@ -1,0 +1,144 @@
+[gd_scene load_steps=2 format=3 uid="uid://csettings12"]
+
+[ext_resource type="Script" path="res://src/scenes/Settings.gd" id="1_sett"]
+
+[node name="Settings" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_sett")
+
+[node name="Bg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.04, 0.07, 1)
+
+[node name="Panel" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(800, 1000)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -500.0
+offset_right = 400.0
+offset_bottom = 500.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="Title" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "AYARLAR"
+horizontal_alignment = 1
+
+[node name="Grid" type="GridContainer" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 30
+theme_override_constants/v_separation = 20
+columns = 2
+
+[node name="LblMaster" type="Label" parent="Panel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Ana Ses:"
+
+[node name="SliderMaster" type="HSlider" parent="Panel/VBox/Grid"]
+custom_minimum_size = Vector2(300, 40)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 0.8
+
+[node name="LblMusic" type="Label" parent="Panel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Müzik:"
+
+[node name="SliderMusic" type="HSlider" parent="Panel/VBox/Grid"]
+custom_minimum_size = Vector2(300, 40)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 0.7
+
+[node name="LblSFX" type="Label" parent="Panel/VBox/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Efektler:"
+
+[node name="SliderSFX" type="HSlider" parent="Panel/VBox/Grid"]
+custom_minimum_size = Vector2(300, 40)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 0.85
+
+[node name="LangBox" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="LblLang" type="Label" parent="Panel/VBox/LangBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Dil:"
+
+[node name="BtnTR" type="Button" parent="Panel/VBox/LangBox"]
+custom_minimum_size = Vector2(100, 50)
+layout_mode = 2
+text = "Türkçe"
+
+[node name="BtnEN" type="Button" parent="Panel/VBox/LangBox"]
+custom_minimum_size = Vector2(100, 50)
+layout_mode = 2
+text = "English"
+
+[node name="CheckMotion" type="CheckBox" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Hareketi Azalt (Reduced Motion)"
+
+[node name="CheckCRT" type="CheckBox" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+button_pressed = true
+text = "CRT Tarama Çizgisi & Vinyet"
+
+[node name="BtnResetSave" type="Button" parent="Panel/VBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 22
+text = "Kayıt Dosyasını Sıfırla"
+
+[node name="BtnBack" type="Button" parent="."]
+custom_minimum_size = Vector2(300, 70)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -150.0
+offset_top = -100.0
+offset_right = 150.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 26
+text = "Geri Dön"

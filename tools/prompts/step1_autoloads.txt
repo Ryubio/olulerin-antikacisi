@@ -1,0 +1,47 @@
+Create the following three singleton autoload files in src/game/ using strict Godot 4.7 GDScript static typing:
+
+1. src/game/GameState.gd
+- Extends Node
+- Tracks:
+  - gold: float = 150.0
+  - insight: int = 0
+  - day: int = 1
+  - is_night: bool = false
+  - shop_tier: int = 1 (1: Humble Cellar, 2: Heirloom Room, 3: Necro Palace)
+  - strikes: int = 0 (max 3, strikes from unpaid rent)
+  - reputation: int = 50 (0 to 100)
+  - inventory: Array[ItemData] = []
+  - pedestals: Array[ItemData] = []
+  - daily_rent_due_day: int = 5
+  - current_rent_amount: float = 100.0
+- Emits EventBus signals when values change (gold_changed, insight_changed, reputation_changed, etc.)
+- Functions:
+  - add_gold(amount: float) -> void
+  - remove_gold(amount: float) -> bool (returns false if not enough gold)
+  - add_insight(amount: int) -> void
+  - remove_insight(amount: int) -> bool
+  - add_to_inventory(item: ItemData) -> bool (respects capacity based on shop_tier)
+  - remove_from_inventory(item: ItemData) -> bool
+  - advance_day() -> void
+  - add_strike() -> void
+
+2. src/game/SaveSystem.gd
+- Extends Node
+- Uses FileAccess (NOT File.new()!)
+- Saves game state atomically: writes to "user://savegame.tmp", then renames to "user://savegame.json" via DirAccess
+- Handles corrupted save fallback gracefully
+- Functions:
+  - save_game() -> bool
+  - load_game() -> bool
+  - has_save_file() -> bool
+  - delete_save() -> void
+
+3. src/game/I18n.gd
+- Extends Node
+- Manages locale ("tr" or "en")
+- Functions:
+  - set_language(locale: String) -> void
+  - get_current_language() -> String
+  - get_tr(key: String) -> String
+
+Remember: Use strict static typing everywhere, Godot 4 syntax only. Do NOT use File.new().

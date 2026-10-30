@@ -42,5 +42,5 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://src/data/translations.csv")
+locale/translations=PackedStringArray("res://src/data/translations.tr.translation", "res://src/data/translations.en.translation")
 locale/fallback="tr"

@@ -1,0 +1,235 @@
+[gd_scene load_steps=5 format=3 uid="uid://cshopcounter12"]
+
+[ext_resource type="Script" path="res://src/scenes/ShopCounter.gd" id="1_counter"]
+[ext_resource type="PackedScene" uid="uid://cdueloverlay12" path="res://src/ui/DuelOverlay.tscn" id="2_duel"]
+[ext_resource type="PackedScene" uid="uid://cinspectview12" path="res://src/ui/InspectionView.tscn" id="3_inspect"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_table"]
+size = Vector3(2.4, 0.8, 1.2)
+
+[node name="ShopCounter" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_counter")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer"]
+handle_input_locally = false
+size = Vector2i(1080, 1920)
+render_target_update_mode = 4
+
+[node name="World3D" type="Node3D" parent="SubViewportContainer/SubViewport"]
+
+[node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport/World3D"]
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 1.35, 1.9)
+fov = 55.0
+
+[node name="CounterTable" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+mesh = SubResource("BoxMesh_table")
+
+[node name="Candle" type="Node3D" parent="SubViewportContainer/SubViewport/World3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.85, -0.2)
+
+[node name="OmniLight3D" type="OmniLight3D" parent="SubViewportContainer/SubViewport/World3D/Candle"]
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 1.3
+omni_range = 6.0
+
+[node name="CustomerAnchor" type="Node3D" parent="SubViewportContainer/SubViewport/World3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -1.2)
+
+[node name="ItemAnchor" type="Node3D" parent="SubViewportContainer/SubViewport/World3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.1)
+
+[node name="UI" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopBar" type="HBoxContainer" parent="UI"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 40.0
+offset_bottom = 100.0
+grow_horizontal = 2
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="GoldBox" type="HBoxContainer" parent="UI/TopBar"]
+layout_mode = 2
+
+[node name="LblGold" type="Label" parent="UI/TopBar/GoldBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 28
+text = "150 G"
+
+[node name="InsightBox" type="HBoxContainer" parent="UI/TopBar"]
+layout_mode = 2
+
+[node name="LblInsight" type="Label" parent="UI/TopBar/InsightBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.8, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "0 SP"
+
+[node name="DayBox" type="HBoxContainer" parent="UI/TopBar"]
+layout_mode = 2
+
+[node name="LblDay" type="Label" parent="UI/TopBar/DayBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Gün 1"
+
+[node name="RepBox" type="HBoxContainer" parent="UI/TopBar"]
+layout_mode = 2
+
+[node name="LblRep" type="Label" parent="UI/TopBar/RepBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "İtibar 50%"
+
+[node name="DialoguePanel" type="PanelContainer" parent="UI"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -540.0
+offset_right = -40.0
+offset_bottom = -340.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Margin" type="MarginContainer" parent="UI/DialoguePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 15
+
+[node name="VBox" type="VBoxContainer" parent="UI/DialoguePanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LblSpeaker" type="Label" parent="UI/DialoguePanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.75, 0.4, 1)
+theme_override_font_sizes/font_size = 24
+text = "Müşteri"
+
+[node name="PatienceBar" type="ProgressBar" parent="UI/DialoguePanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+value = 100.0
+show_percentage = false
+
+[node name="LblText" type="Label" parent="UI/DialoguePanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Selamlar antika tüccarı..."
+autowrap_mode = 3
+
+[node name="ItemPanel" type="PanelContainer" parent="UI"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = -320.0
+offset_right = -60.0
+offset_bottom = -210.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Margin" type="MarginContainer" parent="UI/ItemPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="UI/ItemPanel/Margin"]
+layout_mode = 2
+
+[node name="LblItemName" type="Label" parent="UI/ItemPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Eşya Adı"
+
+[node name="LblPrice" type="Label" parent="UI/ItemPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 26
+text = "100 G"
+
+[node name="ActionsBox" type="HBoxContainer" parent="UI"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -180.0
+offset_right = -30.0
+offset_bottom = -60.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="BtnAccept" type="Button" parent="UI/ActionsBox"]
+custom_minimum_size = Vector2(180, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Kabul Et"
+
+[node name="BtnRaise" type="Button" parent="UI/ActionsBox"]
+custom_minimum_size = Vector2(180, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "+%25 Zam"
+
+[node name="BtnDiscount" type="Button" parent="UI/ActionsBox"]
+custom_minimum_size = Vector2(180, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "-%20 İndirim"
+
+[node name="BtnInspect" type="Button" parent="UI/ActionsBox"]
+custom_minimum_size = Vector2(180, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "İncele"
+
+[node name="BtnPawn" type="Button" parent="UI/ActionsBox"]
+custom_minimum_size = Vector2(180, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Rehin Al"
+
+[node name="DuelOverlay" parent="UI" instance=ExtResource("2_duel")]
+layout_mode = 1
+
+[node name="InspectionOverlay" parent="UI" instance=ExtResource("3_inspect")]
+layout_mode = 1
